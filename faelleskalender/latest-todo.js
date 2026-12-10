@@ -38,8 +38,8 @@
       art.className = "feature";
       art.id = post.id;
 
-      // Opslagets første to tavler (slides) øverst.
-      const imgs = [...post.querySelectorAll(".strip .k-img img")].slice(0,2);
+      // Alle opslagets tavler (slides) øverst – man kan swipe mellem dem.
+      const imgs = [...post.querySelectorAll(".strip .k-img img")];
       if(imgs.length){
         const row = document.createElement("div");
         row.setAttribute("style","display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 14px;-webkit-overflow-scrolling:touch");
