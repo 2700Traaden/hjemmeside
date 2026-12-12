@@ -10,4 +10,4 @@ Dette er et **testopslag som kladde**. Det må kun kunne ses i forhåndsvisninge
 
 Lørdag 19. december er der (i testen) julemarked på pladsen ved Tingbjerg Bibliotek & Kulturhus kl. 11–15. Der er boder, gløgg og æbleskiver.
 
-(Testopslag til at prøve forhåndsvisningen.) Når datoen er overstået, forsvinder et kalenderopslag automatisk fra forsiden.
+Når datoen er overstået, forsvinder et kalenderopslag automatisk fra forsiden.
