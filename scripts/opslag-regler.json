@@ -1,0 +1,12 @@
+{
+  "kategorier": {
+    "kalender": { "navn": "Kalender", "side": "faelleskalender" },
+    "tilbud":   { "navn": "Tilbud",   "side": "tilbud" },
+    "sport":    { "navn": "Sport",    "side": null },
+    "guide":    { "navn": "Guide",    "side": "guides" },
+    "rådhus":   { "navn": "Rådhus",   "side": null },
+    "nyheder":  { "navn": "Nyheder",  "side": null }
+  },
+  "bydele": ["Brønshøj", "Husum", "Bellahøj", "Tingbjerg", "hele 2700"],
+  "billedtyper": [".jpg", ".jpeg", ".png", ".webp"]
+}

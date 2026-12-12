@@ -1,3 +1,10 @@
+# Netlify bruges kun til forhåndsvisning af kladder (deploy previews af pull requests).
+# Den rigtige side udgives af GitHub Pages. Byg derfor ikke "production" her.
+[build]
+  command = "node scripts/byg-opslag.mjs --kladder"
+  publish = "."
+  ignore = "[ \"$CONTEXT\" = \"production\" ]"
+
 # Primært domæne er 2700traaden.dk (rent ASCII), så adresselinjen i browsere
 # (Safari, Chrome, DuckDuckGo, Facebooks interne browser m.fl.) aldrig viser
 # den tekniske punycode-stavemåde af å-domænet 2700tråden.dk. Å-domænet sendes

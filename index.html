@@ -2056,6 +2056,7 @@ body.vlock{overflow:hidden}
 </aside></div>
 <div class="pagefoot"><footer><svg viewBox="0 0 120 124" width="84" height="87" role="img" aria-label="2700 Zappa" style="display:block;margin:0 auto 10px" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#D1803F" stroke-width="2.2"><path d="M44 34 C40 28 48 24 44 16"/><path d="M58 34 C54 28 62 24 58 12"/><path d="M72 34 C68 28 76 24 72 16"/></g><g stroke="#4D4C32" stroke-width="2.6"><path d="M28 46 V88 Q28 102 42 102 H74 Q88 102 88 88 V46" fill="#fff"/><path d="M88 56 H98 Q110 56 110 70 Q110 84 98 84 H88"/><ellipse cx="58" cy="46" rx="30" ry="7" fill="#fff"/><ellipse cx="58" cy="46.5" rx="25" ry="4.6" fill="#54341e" stroke="none"/></g><text x="58" y="75" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#D1803F" stroke="none">2700</text><text x="58" y="93" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="#4D4C32" stroke="none">Zappa</text></svg>Flere Forbindelser og Mere Fællesskab</footer></div>
 <nav class="tabbar" aria-label="Menu"><a class="ri on" data-k="home" href="./" aria-current="page"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Overblik</span></a><a class="ri" data-k="cal" href="faelleskalender/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Kalender</span></a><a class="ri" data-k="guides" href="guides/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Guiden</span></a><a class="ri" data-k="kunst" href="kunst/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Kunst</span></a><a class="ri" data-k="tilbud" href="tilbud/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Tilbud</span></a><a class="ri" data-k="meme" href="broenshoej-memes/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Memes</span></a><a class="ri" data-k="info" href="om/"><svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"></svg><span>Om</span></a></nav>
+<script src="assets/opslag.js"></script>
 <script>
 (function(){
   function fit(card){
@@ -2137,7 +2138,9 @@ body.vlock{overflow:hidden}
   }
   window.addEventListener('hashchange',expandFromHash);
   var go_=function(){ init(); };
-  if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(go_); setTimeout(function(){},0); } else window.addEventListener('load',go_);
+  // Vent også på opslagene fra opslag-mappen (assets/opslag.js), så de får karrusel som de andre.
+  var klar=window.opslagKlar||Promise.resolve();
+  if(document.fonts&&document.fonts.ready){ Promise.all([document.fonts.ready,klar]).then(go_,go_); } else window.addEventListener('load',function(){ klar.then(go_,go_); });
 })();
 </script>
 <script src="assets/menutraad.js?v=241"></script>

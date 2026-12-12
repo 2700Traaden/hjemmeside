@@ -19,6 +19,13 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Får du en zip med en ny version: pak den ud uden ekstra mappe og uden `__MACOSX`/`.DS_Store`,
   og erstat filerne i roden. Behold `CNAME`, `.nojekyll` og `CLAUDE.md`.
 
+## Opslag-mappen (agenter)
+- Agenter, der laver opslag, må KUN ændre filer i `opslag/` og `opslag/billeder/`. Læs `opslag/LÆS-MIG.md`.
+- De skal arbejde på en branch `opslag/<navn>` og oprette en pull request. De må aldrig pushe til `main`.
+- Reglen om at lægge ændringer direkte på `main` gælder kun for webmasteren, ikke for opslag-agenter.
+- Siden udgives af GitHub Actions (`.github/workflows/udgiv.yml`), som bygger `opslag/opslag.json` med `scripts/byg-opslag.mjs`.
+  Kategorier og bydele styres i `scripts/opslag-regler.json`.
+
 ## Fastgjort opslag
 - Rækkefølgen øverst er valgt af Kristoffer: "Nytårsmenuer i 2700" (nytaar2026) lige under Det rene københavneri (udland1125), og "Julen i 2700" (jul2026) lige før Lokalsporten Kort (lokalsporten1122). Nye opslag sættes ind efter dato over dem.
 

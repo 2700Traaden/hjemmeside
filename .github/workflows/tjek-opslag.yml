@@ -1,0 +1,35 @@
+# Kører på alle pull requests. Fejler, hvis en ændring rører andet end opslag/,
+# eller hvis en opslagsfil har fejl. Så kan Kristoffer se med det samme, om en
+# agents forslag er i orden, før det bliver flettet ind.
+name: Tjek opslag
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tjek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kun filer i opslag-mappen
+        run: |
+          git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" > aendrede.txt
+          echo "Ændrede filer:"; cat aendrede.txt
+          if grep -v '^opslag/' aendrede.txt; then
+            echo "::error::Denne ændring rører filer uden for opslag/. Agenter må kun ændre filer i opslag/ og opslag/billeder/."
+            exit 1
+          fi
+          if grep -E '^opslag/(opslag\.json|L.*S-MIG\.md)$' aendrede.txt; then
+            echo "::error::opslag.json og LÆS-MIG.md må ikke ændres af agenter."
+            exit 1
+          fi
+      - name: Opslagsfilerne er i orden
+        run: node scripts/byg-opslag.mjs --kladder --streng

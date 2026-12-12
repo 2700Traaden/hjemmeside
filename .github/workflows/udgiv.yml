@@ -1,0 +1,49 @@
+# Bygger opslagene i opslag/ og udgiver hjemmesiden på 2700traaden.dk (GitHub Pages).
+# Kræver, at GitHub Pages står til "Source: GitHub Actions" (Settings → Pages).
+# Kun opslag med status: udgivet kommer med, og selve .md-filerne lægges ikke ud.
+name: Udgiv hjemmesiden
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "5 4 * * *"   # hver nat, så nye dage altid er med
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  byg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Byg opslag (kun udgivne)
+        run: node scripts/byg-opslag.mjs
+      - name: Saml siden
+        run: |
+          mkdir _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' --exclude='scripts' \
+            --exclude='opslag/*.md' --exclude='CLAUDE.md' ./ _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  udgiv:
+    needs: byg
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.udgiv.outputs.page_url }}
+    steps:
+      - id: udgiv
+        uses: actions/deploy-pages@v4
