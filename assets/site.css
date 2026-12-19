@@ -1,6 +1,8 @@
 :root{--cream:#FCF3EA;--orange:#D1803F;--green:#73764A;--ink:#4D4C32;--line:#DCC8B0}
-@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans-latin.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0100-017F,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+25A0-25FF}
+@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0180-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2200-259F,U+2600-FFFF}
+@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans-Bold-latin.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0100-017F,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+25A0-25FF}
+@font-face{font-family:'DejaVu Sans';src:url('fonts/DejaVuSans-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0180-1FFF,U+2070-20AB,U+20AD-2121,U+2123-218F,U+2200-259F,U+2600-FFFF}
 *{box-sizing:border-box}html{scroll-behavior:smooth;overflow-y:scroll}body{margin:0;background:var(--cream);color:var(--ink);font-family:'DejaVu Sans',Arial,Helvetica,sans-serif}.wrap{max-width:1500px;margin:auto}
 .masthead{padding:10px 24px 0}.masthead img{display:block;width:100%;height:auto;max-height:275px;object-fit:cover;object-position:top}
 .nav{border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:68px;align-items:flex-end;padding:0 28px 12px}.nav a{border:0;background:none;color:var(--green);font:400 16px 'DejaVu Sans',Arial,sans-serif;cursor:pointer}.nav a small{display:block;font-size:11px;font-weight:400;color:var(--ink);margin-top:8px}.tools{font-size:25px!important}

@@ -26,6 +26,12 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Siden udgives af GitHub Actions (`.github/workflows/udgiv.yml`), som bygger `opslag/opslag.json` med `scripts/byg-opslag.mjs`.
   Kategorier og bydele styres i `scripts/opslag-regler.json`.
 
+## Hold forsiden let
+- Kun det øverste opslag på forsiden må have sit første billede uden `loading="lazy"`.
+  Når et nyt opslag sættes øverst, så giv det tidligere øverste opslags billeder `loading="lazy"`.
+- Alle andre `<img>` i opslag på forsiden skal have `loading="lazy"`, også skiltet (`class="av"`).
+- Skrifttyperne hentes som små woff2-filer (`assets/fonts/*-latin.woff2`). Læg ikke store billeder eller skrifttyper ind uden at gøre dem små.
+
 ## Fastgjort opslag
 - Rækkefølgen øverst er valgt af Kristoffer: "Nytårsmenuer i 2700" (nytaar2026) lige under Det rene københavneri (udland1125), og "Julen i 2700" (jul2026) lige før Lokalsporten Kort (lokalsporten1122). Nye opslag sættes ind efter dato over dem.
 
