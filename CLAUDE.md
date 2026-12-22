@@ -26,6 +26,12 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Siden udgives af GitHub Actions (`.github/workflows/udgiv.yml`), som bygger `opslag/opslag.json` med `scripts/byg-opslag.mjs`.
   Kategorier og bydele styres i `scripts/opslag-regler.json`.
 
+## Faste regler for de enkelte formater
+- Clickbait fra Lokaludvalget (luMMDD): brug ikke det faste skilt `segment-lokaludvalget.jpg`. Brug ugens karrusel-forside
+  `assets/slides/luMMDD/01.webp` som billede ved opslaget (forside, arkiv og delingsside) og `assets/slides/luMMDD/01.jpg`
+  som og:image på delingssiden. Gælder fra og med lu1221.
+- Et slide, man trykker på, må aldrig åbne mindre i fuld skærm end i feedet (styres i index.html, funktionen open).
+
 ## Hold forsiden let
 - Kun det øverste opslag på forsiden må have sit første billede uden `loading="lazy"`.
   Når et nyt opslag sættes øverst, så giv det tidligere øverste opslags billeder `loading="lazy"`.
