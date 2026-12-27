@@ -30,6 +30,7 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Clickbait fra Lokaludvalget (luMMDD): brug ikke det faste skilt `segment-lokaludvalget.jpg`. Brug ugens karrusel-forside
   `assets/slides/luMMDD/01.webp` som billede ved opslaget (forside, arkiv og delingsside) og `assets/slides/luMMDD/01.jpg`
   som og:image på delingssiden. Gælder fra og med lu1221.
+- `assets/karrusel/skyline.png` hentes af Clickbait-agenten hver uge fra https://2700traaden.dk/assets/karrusel/skyline.png. Filen må ikke ændres, komprimeres eller flyttes.
 - Et slide, man trykker på, må aldrig åbne mindre i fuld skærm end i feedet (styres i index.html, funktionen open).
 
 ## Hold forsiden let
