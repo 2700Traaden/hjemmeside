@@ -15,14 +15,14 @@
   --segt:#A4541B;       /* samme farve, mørkere: lille tekst og links */
   --over:Anton,'Arial Narrow',Impact,sans-serif;--brod:Lora,Georgia,serif;--lille:Poppins,Arial,sans-serif
 }
-/* Serierne */
+/* Serierne: præcis samme farver som på slidesene (traad_karrusel.py) */
 [data-serie=clickbait]{--seg:#B5191F;--segt:#B5191F}
-[data-serie=kbh]{--seg:#D25B18;--segt:#B14A10}
-[data-serie=raadhus]{--seg:#5F6238;--segt:#5F6238}
-[data-serie=guide]{--seg:#D1803F;--segt:#A4541B}
+[data-serie=kbh]{--seg:#D25B18;--segt:#D25B18}
+[data-serie=raadhus]{--seg:#C93D1A;--segt:#C93D1A}
+[data-serie=guide]{--seg:#D1803F;--segt:#D1803F}
 [data-serie=sport]{--seg:#10542F;--segt:#10542F}
 [data-serie=tilbud]{--seg:#2F6190;--segt:#2F6190}
-[data-serie=mikrofon]{--seg:#12305F;--segt:#12305F}
+[data-serie=mikrofon]{--seg:#043371;--segt:#043371}
 
 body{font-family:var(--brod);font-size:17px;line-height:1.5}
 
@@ -160,3 +160,10 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 /* Ens højde i karrusellen: teksten er højst tre linjer, til man folder opslaget ud */
 .bane .fcap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .bane .fpost:has(.all[open]) .fcap{display:block}
+
+/* Teksten følger opslaget: overskrifter i Anton og seriens farve, brødtekst i Lora og sort, mærkater i Poppins */
+.rk span,.story summary{font:400 20px/1.2 var(--over)!important;text-transform:uppercase;color:var(--seg)!important}
+.rk small{margin-bottom:3px}
+.story summary small{margin-bottom:3px;text-transform:none}
+/* Guidens lyse orange er for svag til små bogstaver. På slidesene er de små mærkater også sorte. */
+[data-serie=guide] .rk small,[data-serie=guide] .story summary small{color:var(--ink)}
