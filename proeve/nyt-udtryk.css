@@ -18,7 +18,7 @@
 /* Serierne */
 [data-serie=clickbait]{--seg:#B5191F;--segt:#B5191F}
 [data-serie=kbh]{--seg:#D25B18;--segt:#B14A10}
-[data-serie=raadhus]{--seg:#C93D1A;--segt:#BC3614}
+[data-serie=raadhus]{--seg:#5F6238;--segt:#5F6238}
 [data-serie=guide]{--seg:#D1803F;--segt:#A4541B}
 [data-serie=sport]{--seg:#10542F;--segt:#10542F}
 [data-serie=tilbud]{--seg:#2F6190;--segt:#2F6190}
@@ -44,7 +44,7 @@ body{font-family:var(--brod);font-size:17px;line-height:1.5}
 /* Opslag på forsiden */
 .fhead{margin-bottom:12px}
 .fname{align-items:flex-end}
-.fname b{font-family:var(--over)!important;font-weight:400;font-size:28px!important;line-height:1.08;color:var(--seg);text-transform:uppercase}
+.fname b{font-family:var(--over)!important;font-weight:400;font-size:22px!important;line-height:1.08;color:var(--seg);text-transform:uppercase}
 .fname b i{display:block;font:italic 400 17px/1.3 var(--brod);text-transform:none;color:var(--ink);margin-top:3px}
 .fname span{font:500 12px/1.4 var(--lille);color:var(--graa);white-space:nowrap;padding-bottom:2px}
 .strip .card.k-img{border:0;background:var(--cream)}
@@ -102,10 +102,39 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 @media(min-width:801px){.fpost>.solbar{width:max(320px,min(100%,calc((100dvh - 220px)*var(--r))))}}
 @media(max-width:800px){
   .solbar{padding:0 12px}.vaelg{padding:0 12px}
-  .fname b{font-size:22px!important}.fname{gap:10px!important}
+  .fname b{font-size:19px!important}.fname{gap:10px!important}
   .feature-summary .segment-sign{width:107px}
   .page-title h1,.feedcol .page-title h1{font-size:44px}
 }
 @media(prefers-reduced-motion:reduce){.pil{transition:none}html{scroll-behavior:auto}}
 /* Logo og skyline har en lidt lysere bund end siden: lad den forsvinde */
 .mast img,.masthead img{mix-blend-mode:darken}
+
+.proeve{font:500 13px/1.45 var(--lille);color:var(--graa);margin:0;padding:0 12px}
+
+/* I denne uge: solen står på ugens dag */
+.feedcol .page-title:has(+.ugen)::after{display:none}
+.ugen{padding:0 0 10px}
+.dage{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin:6px 0 16px;padding-top:26px;font:500 13px var(--lille);color:var(--graa);text-align:center}
+.dage::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--seg)}
+.dage b{position:relative;color:var(--ink);font-weight:700}
+.dage b::before{content:"";position:absolute;left:50%;top:-26px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 6px var(--cream)}
+.ugen h2{font:700 14px/1.4 var(--lille);color:var(--ink);margin:18px 0 0}
+.ugen ul{list-style:none;margin:0;padding:0}
+.ugen li{border-bottom:1px solid var(--line)}
+.ugen li a{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;min-height:44px;padding:10px 0;color:var(--ink);font:600 18px/1.3 var(--brod);text-decoration:none}
+.ugen li small{grid-column:1/-1;font:700 12px/1.5 var(--lille);color:var(--segt)}
+.ugen li .pil{color:var(--segt);width:18px}
+.ugen li.nu span span{display:block;font-weight:400;font-size:16px;color:var(--graa)}
+.ugen .mere{display:inline-block;padding:12px 0;font:700 14px var(--lille);color:var(--segt)}
+
+/* Enklere top på mobil: logoet og tråden */
+.mtraad{display:none}
+@media(max-width:800px){
+  .ugen{padding:0 12px 10px}
+  .mast{align-items:center}
+  .mast .ms{display:none}
+  .mast .ml{height:66px}
+  .mtraad{display:block;flex:1 1 0;min-width:0;height:56px;margin-left:-6px}
+}
+@media(min-width:801px){.feedcol .page-title:has(+.ugen){max-width:560px!important}}
