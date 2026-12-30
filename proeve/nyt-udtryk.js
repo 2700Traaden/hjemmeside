@@ -174,19 +174,29 @@
     fraLink();window.addEventListener('hashchange',fraLink);
   }
 
-  // ---- Undermenu under Overblik: kommer frem, når musen holdes over. På mobil: tryk på Overblik på forsiden. ----
+  // ---- Undermenu under Overblik: folder sig ud i selve menuen. Tråden løber ned langs segmenterne, og solen følger musen. ----
   function undermenu(){
     var valgt=(/[?&]serie=([a-z]+)/.exec(location.search)||[])[1]||'';
-    function lav(hjem){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,'');
-      u.setAttribute('role','group');u.setAttribute('aria-label','Segmenter i Overblik');
-      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?serie='+id:'');if(s)a.setAttribute('data-serie',s);if(id===valgt)a.setAttribute('aria-current','true');u.appendChild(a)}
-      punkt('','Hele overblikket','');SEGMENTER.forEach(function(x){punkt(x[0],x[1],x[2])});return u}
-    var a=document.querySelector('nav.rail .ri[data-k=home]');
-    if(a&&!document.querySelector('.rimed')){var w=ny('div','rimed');a.parentNode.insertBefore(w,a);w.appendChild(a);w.appendChild(lav(a))}
+    function lav(hjem,medAlt){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),sol=ny('i','usol'),nu=null;
+      u.setAttribute('role','group');u.setAttribute('aria-label','Segmenter i Overblik');u.appendChild(sol);
+      function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
+      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?serie='+id:'');if(s)a.setAttribute('data-serie',s);
+        if(id===valgt){a.setAttribute('aria-current','true');nu=a}
+        a.addEventListener('mouseenter',function(){til(a)});a.addEventListener('focus',function(){til(a)});u.appendChild(a)}
+      if(medAlt)punkt('','Hele overblikket','');
+      SEGMENTER.forEach(function(x){punkt(x[0],x[1],x[2])});
+      u.addEventListener('mouseleave',function(){til(nu)});u.hjem=function(){til(nu)};til(null);return u}
+    var a=document.querySelector('nav.rail .ri[data-k=home]'),rail=a&&a.parentNode;
+    if(a&&!rail.querySelector('.under')){var d=lav(a,false);a.insertAdjacentElement('afterend',d);
+      // Den bliver åben, til musen forlader menuen, så punkterne nedenunder ikke hopper.
+      var aabn=function(){if(!rail.classList.contains('udfoldet')){rail.classList.add('udfoldet');d.hjem()}};
+      a.addEventListener('mouseenter',aabn);a.addEventListener('focus',aabn);
+      rail.addEventListener('mouseleave',function(){rail.classList.remove('udfoldet')});
+      rail.addEventListener('focusout',function(e){if(!rail.contains(e.relatedTarget)&&!rail.matches(':hover'))rail.classList.remove('udfoldet')})}
     var t=document.querySelector('nav.tabbar .ri[data-k=home]');
-    if(t&&document.querySelector('.bane')){var m=lav(t);m.className='under mobil';m.hidden=true;document.body.appendChild(m);
+    if(t&&document.querySelector('.bane')){var m=lav(t,true);m.className+=' mobil';m.hidden=true;document.body.appendChild(m);
       t.setAttribute('aria-expanded','false');
-      var saet=function(x){m.hidden=!x;t.setAttribute('aria-expanded',String(x))};
+      var saet=function(x){m.hidden=!x;t.setAttribute('aria-expanded',String(x));if(x)m.hjem()};
       t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(m.hidden)});
       document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))saet(false)});
       document.addEventListener('keydown',function(e){if(e.key==='Escape')saet(false)})}
