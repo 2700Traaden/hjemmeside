@@ -96,7 +96,6 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .ri span,.rail .ri span,.tabbar .ri span{font-family:var(--lille);font-weight:500;color:inherit}
 .ri.on span{font-weight:700}
 .ri.on{color:var(--segt)}
-.adlabel{font-family:var(--lille)}
 
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}
 @media(min-width:801px){.fpost>.solbar{width:max(320px,min(100%,calc((100dvh - 220px)*var(--r))))}}
@@ -112,29 +111,52 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 
 .proeve{font:500 13px/1.45 var(--lille);color:var(--graa);margin:0;padding:0 12px}
 
-/* I denne uge: solen står på ugens dag */
-.feedcol .page-title:has(+.ugen)::after{display:none}
-.ugen{padding:0 0 10px}
-.dage{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin:6px 0 16px;padding-top:26px;font:500 13px var(--lille);color:var(--graa);text-align:center}
-.dage::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--seg)}
-.dage b{position:relative;color:var(--ink);font-weight:700}
-.dage b::before{content:"";position:absolute;left:50%;top:-26px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 6px var(--cream)}
-.ugen h2{font:700 14px/1.4 var(--lille);color:var(--ink);margin:18px 0 0}
-.ugen ul{list-style:none;margin:0;padding:0}
-.ugen li{border-bottom:1px solid var(--line)}
-.ugen li a{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;min-height:44px;padding:10px 0;color:var(--ink);font:600 18px/1.3 var(--brod);text-decoration:none}
-.ugen li small{grid-column:1/-1;font:700 12px/1.5 var(--lille);color:var(--segt)}
-.ugen li .pil{color:var(--segt);width:18px}
-.ugen li.nu span span{display:block;font-weight:400;font-size:16px;color:var(--graa)}
-.ugen .mere{display:inline-block;padding:12px 0;font:700 14px var(--lille);color:var(--segt)}
+/* I denne uge: karrusel med ugens opslag. Solen viser, hvor langt man er. */
+.feedcol .page-title:has(+.kartop){margin-bottom:0;padding-bottom:0!important}
+.feedcol .page-title:has(+.kartop)::after{display:none}
+.feedcol>.kartop,.feedcol>.bane{max-width:none}
+.kartop{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 8px}
+.kartop .nr{font:500 13px var(--lille);color:var(--graa);font-variant-numeric:tabular-nums}
+.karpil{width:44px;height:44px;border:0;background:none;color:var(--segt);font-size:28px!important;line-height:1;cursor:pointer}
+.karpil:disabled{opacity:.3;cursor:default}
+.bane{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 0 8px}
+.bane::-webkit-scrollbar{display:none}
+.bane>.fpost{flex:0 0 330px;min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;margin:0;padding:0}
+.bane>.fpost::after{display:none}
+.bane>.fpost>*{width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+.bane .fwrap{order:0}.bane .fhead{order:1;margin:12px 0 0}.bane .fcap{order:2;font-size:17px}.bane .all{order:3}.bane .solbar{order:4;margin:0;justify-content:space-between}
+.bane .strip{overflow:hidden}.bane .strip .card:not(:first-child),.bane .sa,.bane .solstreg,.bane .solbar .nr{display:none!important}
+.bane .fname{flex-direction:column;align-items:flex-start;gap:2px!important}
+.bane .fname b{font-size:22px!important}.bane .fname b i{display:none}
+.visalle{min-height:44px;padding:0;border:0;background:none;font:700 14px var(--lille);color:var(--segt);cursor:pointer}
+
+/* Tidligere opslag: tekstlinjer, der kan foldes ud */
+.tidl{font:400 28px/1.1 var(--over);text-transform:uppercase;color:var(--seg);margin:30px 0 6px}
+.raekke{overflow:hidden;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.raekke::after{display:none}
+.rk{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;padding:12px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.rk span{font:600 18px/1.3 var(--brod)}
+.rk small{grid-column:1/-1;font:700 12px/1.5 var(--lille);color:var(--segt)}
+.rk .pil{width:18px;color:var(--segt)}
+.raekke.aaben .rk .pil{transform:rotate(90deg)}
+.raekke:not(.aaben)>:not(.rk){position:absolute;visibility:hidden;width:100%}
+.raekke.aaben{padding-bottom:16px}.raekke .fhead{display:none}
 
 /* Enklere top på mobil: logoet og tråden */
 .mtraad{display:none}
 @media(max-width:800px){
-  .ugen{padding:0 12px 10px}
+  .kartop,.tidl,.rk{padding-left:12px;padding-right:12px}.karpil{display:none}
+  .bane{padding:0 12px 8px;scroll-padding-left:12px;gap:12px}.bane>.fpost{flex-basis:84%}
   .mast{align-items:center}
   .mast .ms{display:none}
   .mast .ml{height:66px}
   .mtraad{display:block;flex:1 1 0;min-width:0;height:56px;margin-left:-6px}
 }
-@media(min-width:801px){.feedcol .page-title:has(+.ugen){max-width:560px!important}}
+
+/* Uden annoncer: indholdet får hele bredden på computer */
+.shell{grid-template-columns:minmax(0,1fr)!important}
+.feedcol{border-right:0!important}
+@media(min-width:801px){.feedcol>*{max-width:1180px;margin-left:0!important;margin-right:0!important}.feedcol>.tidl,.feedcol>.vaelg,.feedcol>.raekke{max-width:760px}.feedcol .proeve{padding:0}}
+/* Ens højde i karrusellen: teksten er højst tre linjer, til man folder opslaget ud */
+.bane .fcap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.bane .fpost:has(.all[open]) .fcap{display:block}
