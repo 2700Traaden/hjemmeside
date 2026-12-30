@@ -3,7 +3,15 @@
    Går noget galt, vises siden bare uden det ekstra. */
 (function(){
   var PIL='<svg class="pil" viewBox="0 0 46 26" aria-hidden="true"><path d="M2 13H40M28 2L42 13L28 24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var VALG=[['','Alle'],['clickbait','Clickbait'],['raadhus','Djøf’sk'],['kbh','Københavneri'],['guide','Guiden'],['sport','Sport'],['tilbud','Tilbud']];
+  // Segmenterne i undermenuen under Overblik. Adressen er fx 2700traaden.dk/?serie=clickbait
+  var SEGMENTER=[
+    ['clickbait','Clickbait fra Lokaludvalget','clickbait',/clickbait/i],
+    ['djoefsk','Fra djøf’sk til dansk','raadhus',/djøf/i],
+    ['koebenhavneri','Det rene københavneri','kbh',/københavneri/i],
+    ['ugeguiden','Ugeguiden','guide',/^(ugeguiden|guide til)/i],
+    ['weekendguiden','Weekendguiden','guide',/^weekendguiden/i],
+    ['lokalsporten','Lokalsporten Kort','sport',/lokalsport/i],
+    ['mikrofonholderi','Mikrofonholderi','mikrofon',/mikrofon/i]];
   // Serien findes ud fra navnet, så nye opslag selv får den rigtige farve.
   function serie(t){t=(t||'').toLowerCase();
     if(/clickbait|lokaludvalg/.test(t))return 'clickbait';
@@ -70,18 +78,21 @@
     var a=p.querySelector('details.all');if(!a)return;
     var t=ny('div','helt'),i=a.querySelector('.alle');if(i)t.appendChild(i);a.replaceWith(t)}
 
-  function karrusel(titel,poster){
+  function karrusel(titel,poster,segment){
     var top=ny('div','kartop'),dage=ny('div','dage'),sol=ny('i','sol'),l=ny('button','karpil','‹'),r=ny('button','karpil','›'),bane=ny('div','bane');
     var tip=ny('p','tip','Tryk på et opslag for at læse det'),laes=ny('div','laes');
     l.type=r.type='button';l.setAttribute('aria-label','Ældre opslag');r.setAttribute('aria-label','Nyere opslag');
     // Ugen går altid fra mandag til søndag. Det nyeste opslag står forrest, og man swiper tilbage i dagene.
     // Kommer man forbi mandag, viser linjen ugen før, og overskriften skifter til "Sidste uge".
     var h1=titel.querySelector('h1'),idag=(new Date().getDay()+6)%7,vist=null,knap=[];
-    var plads=poster.map(function(p){var x=alder(p)-idag,u=x>0?Math.ceil(x/7):0;return {uge:u,dag:Math.min(6,idag-alder(p)+7*u)}});
-    ['Man','Tir','Ons','Tor','Fre','Lør','Søn'].forEach(function(navn,n){
+    var plads=poster.map(function(p,i){if(segment)return {uge:0,dag:i};var x=alder(p)-idag,u=x>0?Math.ceil(x/7):0;return {uge:u,dag:Math.min(6,idag-alder(p)+7*u)}});
+    // Et enkelt segment viser datoerne på opslagene i stedet for ugedagene.
+    var kol=segment?poster.map(function(p){return p.querySelector('.fname span').textContent.replace(/^(\d+\. [a-zæøå]{3}).*/i,'$1')}):['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
+    dage.style.setProperty('--kol',kol.length);
+    kol.forEach(function(navn,n){
       var k=ny('button','',navn);k.type='button';k.onclick=function(){for(var i=poster.length-1;i>=0;i--)if(plads[i].uge===vist&&plads[i].dag===n){til(i);return}};
       knap.push(k);dage.appendChild(k)});
-    function visUge(u){if(u===vist)return;vist=u;
+    function visUge(u){if(u===vist)return;vist=u;if(segment)return;
       if(h1)h1.textContent=u===0?'I denne uge':u===1?'Sidste uge':'Tidligere';
       knap.forEach(function(k,n){k.textContent=u===0&&n===idag?'I dag':['Man','Tir','Ons','Tor','Fre','Lør','Søn'][n];
         k.classList.toggle('idag',u===0&&n===idag);
@@ -121,7 +132,7 @@
     function flyt(){
       var s=sted(),i=Math.floor(s),n=Math.min(i+1,poster.length-1),nu=plads[Math.round(s)],
           d=plads[i].uge===plads[n].uge?plads[i].dag+(plads[n].dag-plads[i].dag)*(s-i):nu.dag;
-      her=Math.round(s);visUge(nu.uge);sol.style.left=((d+.5)/7*100)+'%';knap.forEach(function(k,n){k.classList.toggle('nu',n===nu.dag)});l.disabled=bane.scrollLeft<4;r.disabled=bane.scrollLeft>max()-4}
+      her=Math.round(s);visUge(nu.uge);sol.style.left=((d+.5)/kol.length*100)+'%';knap.forEach(function(k,n){k.classList.toggle('nu',n===nu.dag)});l.disabled=bane.scrollLeft<4;r.disabled=bane.scrollLeft>max()-4}
     var venter=false,ro,her=poster.length-1;
     bane.addEventListener('scroll',function(){
       if(!venter){venter=true;requestAnimationFrame(function(){venter=false;flyt()})}
@@ -146,23 +157,39 @@
 
   function forside(){
     var titel=document.querySelector('.feedcol .page-title');if(!titel||document.querySelector('.bane'))return;
-    var poster=alle('.feedcol>.fpost'),nye=poster.filter(function(p,i){return i<MINDST||alder(p)<UGE}),gamle=poster.filter(function(p){return nye.indexOf(p)<0});
-    var kar=karrusel(titel,nye.slice().reverse()),h=ny('h2','tidl','Tidligere opslag'),nav=ny('div','vaelg');
-    nav.setAttribute('role','group');nav.setAttribute('aria-label','Vælg serie');
-    kar.slut.insertAdjacentElement('afterend',h);h.insertAdjacentElement('afterend',nav);
-    gamle.forEach(function(p){linje(p);foldUd(p)});
-    function maal(){var e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return null;var pa=e.closest('.panel');return pa?document.getElementById(pa.getAttribute('data-til')):e.closest('.fpost')}
-    function vis(v){
-      alle('button',nav).forEach(function(k){k.setAttribute('aria-pressed',String(k.value===v))});
-      var m=maal();gamle.forEach(function(p,i){var ja=v?p.getAttribute('data-serie')===v:i<LINJER||p===m;p.toggleAttribute('data-skjul',!ja)});
-    }
-    VALG.forEach(function(x){
-      if(x[0]&&!gamle.some(function(p){return p.getAttribute('data-serie')===x[0]}))return;
-      var k=ny('button','',x[1]);k.type='button';k.value=x[0];if(x[0])k.setAttribute('data-serie',x[0]);
-      k.onclick=function(){vis(x[0])};nav.appendChild(k)});
+    var poster=alle('.feedcol>.fpost'),v=/[?&]serie=([a-z]+)/.exec(location.search),seg=v&&SEGMENTER.filter(function(x){return x[0]===v[1]})[0];
+    if(seg){
+      var kun=poster.filter(function(p){return seg[3].test(p.querySelector('.fname b').textContent.trim())});
+      if(kun.length){
+        poster.forEach(function(p){if(kun.indexOf(p)<0)p.remove()});poster=kun;
+        titel.querySelector('h1').textContent=seg[1];titel.parentNode.setAttribute('data-serie',seg[2]);document.title=seg[1]+' – 2700-Tråden';
+      }else seg=null}
+    var nye=poster.filter(function(p,i){return seg?i<5:i<MINDST||alder(p)<UGE}),gamle=poster.filter(function(p){return nye.indexOf(p)<0});
+    var kar=karrusel(titel,nye.slice().reverse(),seg),h=ny('h2','tidl','Tidligere opslag');
+    if(gamle.length)kar.slut.insertAdjacentElement('afterend',h);
+    gamle.forEach(function(p,i){linje(p);foldUd(p);if(!seg&&i>=LINJER)p.setAttribute('data-skjul','')});
     // Et link til et bestemt opslag (fx /#lu1102) finder og åbner det, også når det er en linje.
-    function fraLink(){var m=maal();if(m&&nye.indexOf(m)>=0)kar.aabn(m);if(m&&gamle.indexOf(m)>=0){vis('');aabn(m,true)}}
-    vis('');fraLink();window.addEventListener('hashchange',fraLink);
+    function maal(){var e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return null;var pa=e.closest('.panel');return pa?document.getElementById(pa.getAttribute('data-til')):e.closest('.fpost')}
+    function fraLink(){var m=maal();if(m&&nye.indexOf(m)>=0)kar.aabn(m);if(m&&gamle.indexOf(m)>=0){m.removeAttribute('data-skjul');aabn(m,true)}}
+    fraLink();window.addEventListener('hashchange',fraLink);
+  }
+
+  // ---- Undermenu under Overblik: kommer frem, når musen holdes over. På mobil: tryk på Overblik på forsiden. ----
+  function undermenu(){
+    var valgt=(/[?&]serie=([a-z]+)/.exec(location.search)||[])[1]||'';
+    function lav(hjem){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,'');
+      u.setAttribute('role','group');u.setAttribute('aria-label','Segmenter i Overblik');
+      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?serie='+id:'');if(s)a.setAttribute('data-serie',s);if(id===valgt)a.setAttribute('aria-current','true');u.appendChild(a)}
+      punkt('','Hele overblikket','');SEGMENTER.forEach(function(x){punkt(x[0],x[1],x[2])});return u}
+    var a=document.querySelector('nav.rail .ri[data-k=home]');
+    if(a&&!document.querySelector('.rimed')){var w=ny('div','rimed');a.parentNode.insertBefore(w,a);w.appendChild(a);w.appendChild(lav(a))}
+    var t=document.querySelector('nav.tabbar .ri[data-k=home]');
+    if(t&&document.querySelector('.bane')){var m=lav(t);m.className='under mobil';m.hidden=true;document.body.appendChild(m);
+      t.setAttribute('aria-expanded','false');
+      var saet=function(x){m.hidden=!x;t.setAttribute('aria-expanded',String(x))};
+      t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(m.hidden)});
+      document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))saet(false)});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')saet(false)})}
   }
 
   // ---- Kalenderen i højre kolonne (kun på computer). Samme ark som Fælleskalenderen. ----
@@ -213,6 +240,7 @@
       var s=serie((h?h.textContent:'')+' '+(i?i.alt:''))||(/\/guides\//.test(location.pathname)?'guide':'');if(s)f.setAttribute('data-serie',s)});
     if(/\/tilbud\//.test(location.pathname))document.body.setAttribute('data-serie','tilbud');
     forside();
+    undermenu();
     kalender();window.addEventListener('resize',kalender);
   }
   function klar(){(window.opslagKlar||Promise.resolve()).then(start,start)}
