@@ -57,28 +57,74 @@
 
   // Nyhedsserierne får deres første historie som overskrift, de andre deres egen titel.
   function overskrift(p){
-    var s=p.getAttribute('data-serie'),st=p.querySelector('.story>summary'),fb=p.querySelector('.fcap b'),t='';
+    var s=p.getAttribute('data-serie'),st=p.querySelector('.story>summary,.historie>h3'),fb=p.querySelector('.fcap b'),t='';
     if(/clickbait|raadhus|kbh|sport/.test(s||'')&&st){var k=st.cloneNode(true),sm=k.querySelector('small');if(sm)sm.remove();t=k.textContent.trim()}
     if(!t&&fb)t=fb.textContent.trim();
     return t||p.querySelector('.fname b').textContent.trim()}
 
+  // Hele teksten på én gang: fold-ud-historierne laves om til almindelige afsnit med overskrift.
+  function foldUd(p){
+    alle('.story',p).forEach(function(s){
+      var d=ny('section','historie'),h=ny('h3'),o=s.querySelector('summary'),k=s.querySelector('.story-body');if(s.id)d.id=s.id;
+      while(o.firstChild)h.appendChild(o.firstChild);d.appendChild(h);if(k)d.appendChild(k);s.replaceWith(d)});
+    var a=p.querySelector('details.all');if(!a)return;
+    var t=ny('div','helt'),i=a.querySelector('.alle');if(i)t.appendChild(i);a.replaceWith(t)}
+
   function karrusel(titel,poster){
-    var top=ny('div','kartop'),streg=ny('div','solstreg'),nr=ny('span','nr'),l=ny('button','karpil','‹'),r=ny('button','karpil','›'),bane=ny('div','bane');
-    streg.setAttribute('aria-hidden','true');streg.appendChild(ny('i'));l.type=r.type='button';l.setAttribute('aria-label','Forrige opslag');r.setAttribute('aria-label','Næste opslag');
-    top.appendChild(streg);top.appendChild(nr);top.appendChild(l);top.appendChild(r);
-    bane.tabIndex=0;bane.setAttribute('role','group');bane.setAttribute('aria-label','Ugens opslag');
-    titel.insertAdjacentElement('afterend',top);top.insertAdjacentElement('afterend',bane);
-    poster.forEach(function(p){
-      var kort=p.querySelectorAll('.strip>.card'),bar=p.querySelector('.solbar');
-      if(bar){var v=ny('button','visalle',kort.length>1?'Se alle '+kort.length+' billeder':'Se billedet');v.type='button';v.onclick=function(){kort[0].click()};bar.insertBefore(v,bar.firstChild)}
-      bane.appendChild(p)});
-    function trin(){return poster.length>1?poster[1].offsetLeft-poster[0].offsetLeft:1}
-    function flyt(){var max=bane.scrollWidth-bane.clientWidth,f=max>0?Math.min(1,Math.max(0,bane.scrollLeft/max)):0;
-      streg.style.setProperty('--p',f.toFixed(3));nr.textContent=(Math.round(f*(poster.length-1))+1)+'/'+poster.length;l.disabled=f<.01;r.disabled=f>.99||max<=0}
-    var venter=false;bane.addEventListener('scroll',function(){if(!venter){venter=true;requestAnimationFrame(function(){venter=false;flyt()})}},{passive:true});
-    l.onclick=function(){bane.scrollBy({left:-trin(),behavior:'smooth'})};r.onclick=function(){bane.scrollBy({left:trin(),behavior:'smooth'})};
+    var top=ny('div','kartop'),dage=ny('div','dage'),sol=ny('i','sol'),l=ny('button','karpil','‹'),r=ny('button','karpil','›'),bane=ny('div','bane');
+    var tip=ny('p','tip','Tryk på et opslag for at læse det'),laes=ny('div','laes');
+    l.type=r.type='button';l.setAttribute('aria-label','Nyere opslag');r.setAttribute('aria-label','Ældre opslag');
+    // Dagene går baglæns fra i dag, så man swiper mod højre for at komme tilbage i ugen.
+    var plads=poster.map(function(p){return Math.min(UGE-1,Math.max(0,alder(p)))}),knap=[];
+    for(var n=0;n<UGE;n++)(function(n){
+      var d=new Date();d.setDate(d.getDate()-n);
+      var k=ny('button','',n?['Søn','Man','Tir','Ons','Tor','Fre','Lør'][d.getDay()]:'I dag'),nr=plads.indexOf(n);k.type='button';
+      k.setAttribute('aria-label',d.getDate()+'. '+MDR[d.getMonth()]);
+      if(nr<0)k.disabled=true;else k.onclick=function(){til(nr)};
+      knap.push(k);dage.appendChild(k)})(n);
+    dage.appendChild(sol);top.appendChild(l);top.appendChild(dage);top.appendChild(r);
+    bane.setAttribute('role','group');bane.setAttribute('aria-label','Ugens opslag');
+    titel.insertAdjacentElement('afterend',top);top.insertAdjacentElement('afterend',bane);bane.insertAdjacentElement('afterend',tip);tip.insertAdjacentElement('afterend',laes);
+
+    var paneler=poster.map(function(p,i){
+      var kort=p.querySelectorAll('.strip>.card'),bar=p.querySelector('.solbar'),pa=ny('div','panel'),h=ny('div','panelbund'),luk=ny('button','luk','Luk');
+      foldUd(p);pa.hidden=true;pa.setAttribute('data-til',p.id);if(p.hasAttribute('data-serie'))pa.setAttribute('data-serie',p.getAttribute('data-serie'));
+      var v=ny('button','visalle',kort.length>1?'Se alle '+kort.length+' billeder':'Se billedet');v.type=luk.type='button';
+      v.onclick=function(){fri=true;kort[0].click();fri=false};luk.onclick=function(){vis(-1);bane.scrollIntoView({behavior:'smooth',block:'center'})};
+      h.appendChild(v);if(bar)h.appendChild(bar.querySelector('.del'));h.appendChild(luk);
+      ['.fhead','.fcap','.helt'].forEach(function(s){var e=p.querySelector(s);if(e)pa.appendChild(e)});
+      pa.insertBefore(h,pa.querySelector('.fcap'));
+      if(bar)bar.remove();
+      var k=kort[0];k.tabIndex=0;k.setAttribute('role','button');k.setAttribute('aria-expanded','false');k.setAttribute('aria-label','Læs: '+overskrift(pa));
+      k.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tryk(i)}});
+      bane.appendChild(p);laes.appendChild(pa);return pa});
+    var aaben=-1,fri=false;
+    function vis(i){aaben=i;paneler.forEach(function(x,j){x.hidden=j!==i;poster[j].classList.toggle('valgt',j===i);poster[j].querySelector('.card').setAttribute('aria-expanded',String(j===i))});tip.hidden=i>=0;flyt()}
+    function tryk(i){if(aaben===i){vis(-1);return}vis(i);til(i);
+      // Vis begyndelsen af teksten, så man kan se, at der er sket noget.
+      setTimeout(function(){var t=laes.getBoundingClientRect().top,h=window.innerHeight;if(t>h*.55)window.scrollBy({top:t-h*.35,behavior:'smooth'})},60)}
+    bane.addEventListener('click',function(e){if(fri)return;var c=e.target.closest('.card');if(!c)return;e.stopPropagation();e.preventDefault();tryk(poster.indexOf(c.closest('.fpost')))},true);
+
+    function max(){return bane.scrollWidth-bane.clientWidth}
+    function pos(i){return Math.min(max(),poster[i].offsetLeft-poster[0].offsetLeft)}
+    // Hvilket opslag man står ved, også midt mellem to. På brede skærme vises flere ad gangen, og så bruges andelen.
+    function sted(){var m=max(),n=poster.length,x=bane.scrollLeft;if(m<=0||n<2)return 0;
+      if(pos(n-2)>m-4)return Math.min(1,Math.max(0,x/m))*(n-1);
+      for(var i=0;i<n-1;i++)if(x<=pos(i+1))return i+Math.max(0,x-pos(i))/(pos(i+1)-pos(i));
+      return n-1}
+    function til(i){bane.scrollTo({left:pos(i),behavior:'smooth'})}
+    function flyt(){
+      // På computer viser solen det opslag, man læser.
+      var s=aaben>=0&&window.innerWidth>800?aaben:sted(),i=Math.floor(s),n=Math.min(i+1,poster.length-1),d=plads[i]+(plads[n]-plads[i])*(s-i),nu=plads[Math.round(s)];
+      sol.style.left=((d+.5)/UGE*100)+'%';knap.forEach(function(k,j){k.classList.toggle('nu',j===nu)});l.disabled=bane.scrollLeft<4;r.disabled=bane.scrollLeft>max()-4}
+    var venter=false,ro;
+    bane.addEventListener('scroll',function(){
+      if(!venter){venter=true;requestAnimationFrame(function(){venter=false;flyt()})}
+      // På mobil følger teksten med, når man swiper videre med et opslag åbent.
+      clearTimeout(ro);ro=setTimeout(function(){var i=Math.round(sted());if(aaben>=0&&aaben!==i&&window.innerWidth<=800)vis(i)},180)},{passive:true});
+    l.onclick=function(){bane.scrollBy({left:-pos(1),behavior:'smooth'})};r.onclick=function(){bane.scrollBy({left:pos(1),behavior:'smooth'})};
     window.addEventListener('resize',flyt);flyt();
-    return bane;
+    return {slut:laes,aabn:function(p){var i=poster.indexOf(p);vis(i);bane.scrollLeft=pos(i)}};
   }
 
   function linje(p){
@@ -93,11 +139,11 @@
   function forside(){
     var titel=document.querySelector('.feedcol .page-title');if(!titel||document.querySelector('.bane'))return;
     var poster=alle('.feedcol>.fpost'),nye=poster.filter(function(p,i){return i<MINDST||alder(p)<UGE}),gamle=poster.filter(function(p){return nye.indexOf(p)<0});
-    var bane=karrusel(titel,nye),h=ny('h2','tidl','Tidligere opslag'),nav=ny('div','vaelg');
+    var kar=karrusel(titel,nye),h=ny('h2','tidl','Tidligere opslag'),nav=ny('div','vaelg');
     nav.setAttribute('role','group');nav.setAttribute('aria-label','Vælg serie');
-    bane.insertAdjacentElement('afterend',h);h.insertAdjacentElement('afterend',nav);
-    gamle.forEach(linje);
-    function maal(){var e=location.hash.length>1&&document.getElementById(location.hash.slice(1));return e?e.closest('.fpost'):null}
+    kar.slut.insertAdjacentElement('afterend',h);h.insertAdjacentElement('afterend',nav);
+    gamle.forEach(function(p){linje(p);foldUd(p)});
+    function maal(){var e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(!e)return null;var pa=e.closest('.panel');return pa?document.getElementById(pa.getAttribute('data-til')):e.closest('.fpost')}
     function vis(v){
       alle('button',nav).forEach(function(k){k.setAttribute('aria-pressed',String(k.value===v))});
       var m=maal();gamle.forEach(function(p,i){var ja=v?p.getAttribute('data-serie')===v:i<LINJER||p===m;p.toggleAttribute('data-skjul',!ja)});
@@ -107,7 +153,7 @@
       var k=ny('button','',x[1]);k.type='button';k.value=x[0];if(x[0])k.setAttribute('data-serie',x[0]);
       k.onclick=function(){vis(x[0])};nav.appendChild(k)});
     // Et link til et bestemt opslag (fx /#lu1102) finder og åbner det, også når det er en linje.
-    function fraLink(){var m=maal();if(m&&gamle.indexOf(m)>=0){vis('');aabn(m,true)}}
+    function fraLink(){var m=maal();if(m&&nye.indexOf(m)>=0)kar.aabn(m);if(m&&gamle.indexOf(m)>=0){vis('');aabn(m,true)}}
     vis('');fraLink();window.addEventListener('hashchange',fraLink);
   }
 

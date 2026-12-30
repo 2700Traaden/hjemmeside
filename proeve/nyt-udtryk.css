@@ -111,24 +111,38 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 
 .proeve{font:500 13px/1.45 var(--lille);color:var(--graa);margin:0;padding:0 12px}
 
-/* I denne uge: karrusel med ugens opslag. Solen viser, hvor langt man er. */
+/* I denne uge: dagene øverst, opslagene som rene billeder, teksten folder sig ud, når man trykker */
 .feedcol .page-title:has(+.kartop){margin-bottom:0;padding-bottom:0!important}
 .feedcol .page-title:has(+.kartop)::after{display:none}
-.feedcol>.kartop,.feedcol>.bane{max-width:none}
-.kartop{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 8px}
-.kartop .nr{font:500 13px var(--lille);color:var(--graa);font-variant-numeric:tabular-nums}
+.kartop{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+.dage{position:relative;flex:1;display:grid;grid-template-columns:repeat(7,1fr)}
+.dage::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--seg)}
+.dage button{min-height:52px;padding:22px 0 0;border:0;background:none;font:500 13px var(--lille);color:var(--ink);cursor:pointer}
+.dage button:disabled{color:var(--graa);opacity:.55;cursor:default}
+.dage button.nu{font-weight:700}
+.sol{position:absolute;top:0;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 6px var(--cream);pointer-events:none}
 .karpil{width:44px;height:44px;border:0;background:none;color:var(--segt);font-size:28px!important;line-height:1;cursor:pointer}
 .karpil:disabled{opacity:.3;cursor:default}
 .bane{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 0 8px}
 .bane::-webkit-scrollbar{display:none}
-.bane>.fpost{flex:0 0 330px;min-width:0;display:flex;flex-direction:column;scroll-snap-align:start;margin:0;padding:0}
-.bane>.fpost::after{display:none}
-.bane>.fpost>*{width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
-.bane .fwrap{order:0}.bane .fhead{order:1;margin:12px 0 0}.bane .fcap{order:2;font-size:17px}.bane .all{order:3}.bane .solbar{order:4;margin:0;justify-content:space-between}
-.bane .strip{overflow:hidden}.bane .strip .card:not(:first-child),.bane .sa,.bane .solstreg,.bane .solbar .nr{display:none!important}
-.bane .fname{flex-direction:column;align-items:flex-start;gap:2px!important}
-.bane .fname b{font-size:22px!important}.bane .fname b i{display:none}
-.visalle{min-height:44px;padding:0;border:0;background:none;font:700 14px var(--lille);color:var(--segt);cursor:pointer}
+.bane>.fpost{flex:0 0 330px;min-width:0;scroll-snap-align:start;margin:0;padding:0 0 8px;border-bottom:4px solid transparent}
+.bane>.fpost.valgt{border-bottom-color:var(--seg)}
+.bane>.fpost::after,.bane .sa,.bane .sdots,.bane .strip .card:not(:first-child){display:none!important}
+.bane>.fpost>.fwrap{width:100%!important;margin:0!important}
+.bane .strip{overflow:hidden;padding:0}
+.tip{font:500 13px/1.4 var(--lille);color:var(--graa);margin:4px 0 0}
+.tip[hidden],.panel[hidden]{display:none!important}
+.panel{max-width:680px;padding:14px 0 10px}
+.panel .fhead,.panel .fcap{padding:0!important}
+.panel .fname b{font-size:26px!important}
+.panelbund{display:flex;gap:22px;margin:2px 0 6px}
+.panelbund button{min-height:44px;padding:0;border:0;background:none;font:700 14px var(--lille);color:var(--segt);cursor:pointer}
+.panelbund .luk{margin-left:auto;color:var(--ink)}
+.historie{border-top:1px solid color-mix(in srgb,var(--seg) 35%,transparent);margin-top:14px;padding-top:16px;scroll-margin-top:12px}
+.historie h3{font:400 22px/1.2 var(--over);text-transform:uppercase;color:var(--seg);margin:0 0 8px}
+.historie h3 small{display:block;font:700 12px/1.5 var(--lille);letter-spacing:.12em;margin-bottom:3px}
+[data-serie=guide] .historie h3 small{color:var(--ink)}
+.historie .story-body{padding:0}
 
 /* Tidligere opslag: tekstlinjer, der kan foldes ud */
 .tidl{font:400 28px/1.1 var(--over);text-transform:uppercase;color:var(--seg);margin:30px 0 6px}
@@ -157,13 +171,11 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .shell{grid-template-columns:minmax(0,1fr)!important}
 .feedcol{border-right:0!important}
 @media(min-width:801px){.feedcol>*{max-width:1180px;margin-left:0!important;margin-right:0!important}.feedcol>.tidl,.feedcol>.vaelg,.feedcol>.raekke{max-width:760px}.feedcol .proeve{padding:0}}
-/* Ens højde i karrusellen: teksten er højst tre linjer, til man folder opslaget ud */
-.bane .fcap{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.bane .fpost:has(.all[open]) .fcap{display:block}
 
 /* Teksten følger opslaget: overskrifter i Anton og seriens farve, brødtekst i Lora og sort, mærkater i Poppins */
 .rk span,.story summary{font:400 20px/1.2 var(--over)!important;text-transform:uppercase;color:var(--seg)!important}
-.rk small{margin-bottom:3px}
-.story summary small{margin-bottom:3px;text-transform:none}
+.rk small,.story summary small{margin-bottom:3px}
+.story summary small{text-transform:none}
 /* Guidens lyse orange er for svag til små bogstaver. På slidesene er de små mærkater også sorte. */
 [data-serie=guide] .rk small,[data-serie=guide] .story summary small{color:var(--ink)}
+@media(max-width:800px){.tip,.laes,.helt{padding-left:12px;padding-right:12px}.panel .helt{padding:0}}
