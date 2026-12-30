@@ -119,13 +119,14 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .dage::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--seg)}
 .dage button{min-height:52px;padding:22px 0 0;border:0;background:none;font:500 13px var(--lille);color:var(--ink);cursor:pointer}
 .dage button:disabled{color:var(--graa);opacity:.55;cursor:default}
+.dage button.idag{opacity:1;color:var(--ink)}
 .dage button.nu{font-weight:700}
 .sol{position:absolute;top:0;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 6px var(--cream);pointer-events:none}
 .karpil{width:44px;height:44px;border:0;background:none;color:var(--segt);font-size:28px!important;line-height:1;cursor:pointer}
 .karpil:disabled{opacity:.3;cursor:default}
 .bane{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 0 8px}
 .bane::-webkit-scrollbar{display:none}
-.bane>.fpost{flex:0 0 330px;min-width:0;scroll-snap-align:start;margin:0;padding:0 0 8px;border-bottom:4px solid transparent}
+.bane>.fpost{flex:0 0 330px;min-width:0;scroll-snap-align:center;margin:0;padding:0 0 8px;border-bottom:4px solid transparent}
 .bane>.fpost.valgt{border-bottom-color:var(--seg)}
 .bane>.fpost::after,.bane .sa,.bane .sdots,.bane .strip .card:not(:first-child){display:none!important}
 .bane>.fpost>.fwrap{width:100%!important;margin:0!important}
@@ -145,7 +146,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .historie .story-body{padding:0}
 
 /* Tidligere opslag: tekstlinjer, der kan foldes ud */
-.tidl{font:400 28px/1.1 var(--over);text-transform:uppercase;color:var(--seg);margin:30px 0 6px}
+.tidl{font:400 28px/1.1 var(--over);text-transform:uppercase;color:var(--seg);margin:28px 0 6px;padding-top:26px;border-top:2px solid var(--seg)}
 .raekke{overflow:hidden;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .raekke::after{display:none}
 .rk{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;padding:12px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
@@ -170,7 +171,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 /* Uden annoncer: indholdet får hele bredden på computer */
 .shell{grid-template-columns:minmax(0,1fr)!important}
 .feedcol{border-right:0!important}
-@media(min-width:801px){.feedcol>*{max-width:1180px;margin-left:0!important;margin-right:0!important}.feedcol>.tidl,.feedcol>.vaelg,.feedcol>.raekke{max-width:760px}.feedcol .proeve{padding:0}}
+@media(min-width:801px){.feedcol>*{max-width:1180px;margin-left:0!important;margin-right:0!important}.feedcol>.vaelg,.feedcol>.raekke{max-width:760px}.feedcol .proeve{padding:0}}
 
 /* Teksten følger opslaget: overskrifter i Anton og seriens farve, brødtekst i Lora og sort, mærkater i Poppins */
 .rk span,.story summary{font:400 20px/1.2 var(--over)!important;text-transform:uppercase;color:var(--seg)!important}

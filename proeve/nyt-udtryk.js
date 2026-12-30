@@ -73,15 +73,19 @@
   function karrusel(titel,poster){
     var top=ny('div','kartop'),dage=ny('div','dage'),sol=ny('i','sol'),l=ny('button','karpil','‹'),r=ny('button','karpil','›'),bane=ny('div','bane');
     var tip=ny('p','tip','Tryk på et opslag for at læse det'),laes=ny('div','laes');
-    l.type=r.type='button';l.setAttribute('aria-label','Nyere opslag');r.setAttribute('aria-label','Ældre opslag');
-    // Dagene går baglæns fra i dag, så man swiper mod højre for at komme tilbage i ugen.
-    var plads=poster.map(function(p){return Math.min(UGE-1,Math.max(0,alder(p)))}),knap=[];
-    for(var n=0;n<UGE;n++)(function(n){
-      var d=new Date();d.setDate(d.getDate()-n);
-      var k=ny('button','',n?['Søn','Man','Tir','Ons','Tor','Fre','Lør'][d.getDay()]:'I dag'),nr=plads.indexOf(n);k.type='button';
-      k.setAttribute('aria-label',d.getDate()+'. '+MDR[d.getMonth()]);
-      if(nr<0)k.disabled=true;else k.onclick=function(){til(nr)};
-      knap.push(k);dage.appendChild(k)})(n);
+    l.type=r.type='button';l.setAttribute('aria-label','Ældre opslag');r.setAttribute('aria-label','Nyere opslag');
+    // Ugen går altid fra mandag til søndag. Det nyeste opslag står forrest, og man swiper tilbage i dagene.
+    // Kommer man forbi mandag, viser linjen ugen før, og overskriften skifter til "Sidste uge".
+    var h1=titel.querySelector('h1'),idag=(new Date().getDay()+6)%7,vist=null,knap=[];
+    var plads=poster.map(function(p){var x=alder(p)-idag,u=x>0?Math.ceil(x/7):0;return {uge:u,dag:Math.min(6,idag-alder(p)+7*u)}});
+    ['Man','Tir','Ons','Tor','Fre','Lør','Søn'].forEach(function(navn,n){
+      var k=ny('button','',navn);k.type='button';k.onclick=function(){for(var i=poster.length-1;i>=0;i--)if(plads[i].uge===vist&&plads[i].dag===n){til(i);return}};
+      knap.push(k);dage.appendChild(k)});
+    function visUge(u){if(u===vist)return;vist=u;
+      if(h1)h1.textContent=u===0?'I denne uge':u===1?'Sidste uge':'Tidligere';
+      knap.forEach(function(k,n){k.textContent=u===0&&n===idag?'I dag':['Man','Tir','Ons','Tor','Fre','Lør','Søn'][n];
+        k.classList.toggle('idag',u===0&&n===idag);
+        k.disabled=!plads.some(function(x){return x.uge===u&&x.dag===n})})}
     dage.appendChild(sol);top.appendChild(l);top.appendChild(dage);top.appendChild(r);
     bane.setAttribute('role','group');bane.setAttribute('aria-label','Ugens opslag');
     titel.insertAdjacentElement('afterend',top);top.insertAdjacentElement('afterend',bane);bane.insertAdjacentElement('afterend',tip);tip.insertAdjacentElement('afterend',laes);
@@ -106,23 +110,27 @@
     bane.addEventListener('click',function(e){if(fri)return;var c=e.target.closest('.card');if(!c)return;e.stopPropagation();e.preventDefault();tryk(poster.indexOf(c.closest('.fpost')))},true);
 
     function max(){return bane.scrollWidth-bane.clientWidth}
-    function pos(i){return Math.min(max(),poster[i].offsetLeft-poster[0].offsetLeft)}
+    function pos(i){var p=poster[i];return Math.max(0,Math.min(max(),p.offsetLeft-poster[0].offsetLeft+start+p.offsetWidth/2-bane.clientWidth/2))}
+    var start=parseFloat(getComputedStyle(bane).paddingLeft)||0;
     // Hvilket opslag man står ved, også midt mellem to. På brede skærme vises flere ad gangen, og så bruges andelen.
-    function sted(){var m=max(),n=poster.length,x=bane.scrollLeft;if(m<=0||n<2)return 0;
-      if(pos(n-2)>m-4)return Math.min(1,Math.max(0,x/m))*(n-1);
-      for(var i=0;i<n-1;i++)if(x<=pos(i+1))return i+Math.max(0,x-pos(i))/(pos(i+1)-pos(i));
+    function sted(){var m=max(),n=poster.length,x=bane.scrollLeft,i;if(m<=0||n<2)return n-1;
+      for(i=0;i<n-1;i++)if(pos(i+1)-pos(i)<4)return Math.min(1,Math.max(0,x/m))*(n-1);
+      for(i=0;i<n-1;i++)if(x<=pos(i+1))return i+Math.max(0,x-pos(i))/(pos(i+1)-pos(i));
       return n-1}
     function til(i){bane.scrollTo({left:pos(i),behavior:'smooth'})}
     function flyt(){
       // På computer viser solen det opslag, man læser.
-      var s=aaben>=0&&window.innerWidth>800?aaben:sted(),i=Math.floor(s),n=Math.min(i+1,poster.length-1),d=plads[i]+(plads[n]-plads[i])*(s-i),nu=plads[Math.round(s)];
-      sol.style.left=((d+.5)/UGE*100)+'%';knap.forEach(function(k,j){k.classList.toggle('nu',j===nu)});l.disabled=bane.scrollLeft<4;r.disabled=bane.scrollLeft>max()-4}
+      var s=aaben>=0&&window.innerWidth>800?aaben:sted(),i=Math.floor(s),n=Math.min(i+1,poster.length-1),nu=plads[Math.round(s)],
+          d=plads[i].uge===plads[n].uge?plads[i].dag+(plads[n].dag-plads[i].dag)*(s-i):nu.dag;
+      visUge(nu.uge);sol.style.left=((d+.5)/7*100)+'%';knap.forEach(function(k,n){k.classList.toggle('nu',n===nu.dag)});l.disabled=bane.scrollLeft<4;r.disabled=bane.scrollLeft>max()-4}
     var venter=false,ro;
     bane.addEventListener('scroll',function(){
       if(!venter){venter=true;requestAnimationFrame(function(){venter=false;flyt()})}
       // På mobil følger teksten med, når man swiper videre med et opslag åbent.
       clearTimeout(ro);ro=setTimeout(function(){var i=Math.round(sted());if(aaben>=0&&aaben!==i&&window.innerWidth<=800)vis(i)},180)},{passive:true});
-    l.onclick=function(){bane.scrollBy({left:-pos(1),behavior:'smooth'})};r.onclick=function(){bane.scrollBy({left:pos(1),behavior:'smooth'})};
+    function skridt(){return poster.length>1?poster[1].offsetLeft-poster[0].offsetLeft:0}
+    l.onclick=function(){bane.scrollBy({left:-skridt(),behavior:'smooth'})};r.onclick=function(){bane.scrollBy({left:skridt(),behavior:'smooth'})};
+    bane.scrollLeft=max();
     window.addEventListener('resize',flyt);flyt();
     return {slut:laes,aabn:function(p){var i=poster.indexOf(p);vis(i);bane.scrollLeft=pos(i)}};
   }
@@ -139,7 +147,7 @@
   function forside(){
     var titel=document.querySelector('.feedcol .page-title');if(!titel||document.querySelector('.bane'))return;
     var poster=alle('.feedcol>.fpost'),nye=poster.filter(function(p,i){return i<MINDST||alder(p)<UGE}),gamle=poster.filter(function(p){return nye.indexOf(p)<0});
-    var kar=karrusel(titel,nye),h=ny('h2','tidl','Tidligere opslag'),nav=ny('div','vaelg');
+    var kar=karrusel(titel,nye.slice().reverse()),h=ny('h2','tidl','Tidligere opslag'),nav=ny('div','vaelg');
     nav.setAttribute('role','group');nav.setAttribute('aria-label','Vælg serie');
     kar.slut.insertAdjacentElement('afterend',h);h.insertAdjacentElement('afterend',nav);
     gamle.forEach(function(p){linje(p);foldUd(p)});
