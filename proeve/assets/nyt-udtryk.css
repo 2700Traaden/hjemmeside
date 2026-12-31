@@ -325,3 +325,4 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 }
 @media(min-width:1000px){.memes-page{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:start}}
 .enkelt .feature-date{text-align:left!important}
+html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
