@@ -217,7 +217,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .rail .under{flex:none;max-height:0;overflow:hidden;visibility:hidden;margin-top:-10px;transition:max-height .22s ease}
 .rail.udfoldet,.rail.udfoldet:hover,.rail.udfoldet:focus-within{width:312px}
 .rail.udfoldet{gap:4px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
-.rail.udfoldet .under.aaben{max-height:330px;padding:8px 0;visibility:visible;margin-top:0}
+.rail.udfoldet .under.aaben{max-height:360px;padding:8px 0;visibility:visible;margin-top:0}
 .rail.udfoldet .under.aaben::before{top:8px;bottom:26px}
 .rail.udfoldet .under.start .usol{margin-top:0}
 .rail.udfoldet .ri{padding-top:4px;padding-bottom:4px;flex:none}.rail.udfoldet .ri svg{height:46px}
@@ -327,3 +327,5 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .enkelt .feature-date{text-align:left!important}
 html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 @media(min-width:801px){.kunmobil{display:none}}
+/* Aktivt menupunkt følger ikonets farve, lidt mørkere hvor det skal kunne læses. */
+.ri.on[data-k=home]{color:#C8432B}.ri.on[data-k=kunst]{color:#B8476B}.ri.on[data-k=meme]{color:#946200}

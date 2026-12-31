@@ -1,6 +1,6 @@
 """Bygger det nye udtryk. python3 byg.py proeve  -> proeve/ (kopi).  python3 byg.py live -> retter siden selv."""
 import re,os,glob,sys
-MODE=sys.argv[1]; V='304'
+MODE=sys.argv[1]; V='305'
 NYE={'menu.js','menutraad.js','nyt-udtryk.css','nyt-udtryk.js'}
 TR='<svg class="mtraad" viewBox="0 0 210 60" aria-hidden="true" fill="none" stroke="#D9972B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 47C26 47 30 24 52 24S70 46 90 46 112 14 130 22 126 50 146 48 164 40 176 40"/><path d="M174 14h24M174 50h24M177 14q4 5 4 9v18q0 4-4 9M195 14q-4 5-4 9v18q0 4 4 9" stroke="#54341E"/><path d="M181 24h10M181 30h10M181 36h10M181 42h10"/></svg>'
 SIDE='''

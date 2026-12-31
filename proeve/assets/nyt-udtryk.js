@@ -180,7 +180,7 @@
     var q=new URLSearchParams(location.search),kal=/\/faelleskalender\//.test(location.pathname);
     var MENU=[
       {k:'home',navn:'Segmenter i Overblik',alt:'Hele overblikket',felt:'serie',her:!!document.querySelector('.bane'),punkter:SEGMENTER.map(function(x){return [x[0],x[1],x[2]]})},
-      {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,8).map(function(x){return [x[0],x[1],'']})}];
+      {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,9).map(function(x){return [x[0],x[1],'']})}];
     function lav(hjem,m,medAlt){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?q.get(m.felt)||'':null,sol=ny('i','usol'),nu=null;
       u.setAttribute('role','group');u.setAttribute('aria-label',m.navn);u.appendChild(sol);
       function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
@@ -278,6 +278,7 @@
     ['musik','Musik',function(x){return /koncert|musik|music|jazz|blues|\bkor|sang|synge|opera|band\b|rytmik|\bfeat\b|solo|klaver/i.test(x.navn)||/koncert|jazz|blues|spiller op/i.test(x.tekst)}],
     ['sport','Sport',harSlags('Sport')],
     ['krea','Krea',function(x){return /strik|broderi|drejekursus|keramik|værksted|krea|grafik|hækl|repair|workshop|tegne|male(kursus|aften)/i.test(x.navn)&&!/korworkshop/i.test(x.navn)}],
+    ['natur','Natur',function(x){return x.slags.indexOf('Sport')<0&&/\bmosen?\b|mosetræf|\bnatur(?!videnskab|akse)|fugle|edderkop|flagermus|skovtur|gåtur|biodiversitet|hestefold/i.test(x.navn+' '+x.tekst)}],
     ['film','Film og bøger',function(x){return /film|biograf|bio[A-ZG]|tumlingebio|bogshow|bogklub|bøger|litter|læse|forfatter/i.test(x.navn)}],
     ['kirke','I kirkerne',function(x){return x.slags.indexOf('Sport')<0&&(/kirke|sognehus/i.test(x.sted)||/gudstjeneste|andagt|højmesse/i.test(x.navn))}],
     ['lokalsamfund','Lokalsamfund',harSlags('Lokalsamfund')],
