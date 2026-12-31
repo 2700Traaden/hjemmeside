@@ -191,7 +191,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
   .ev{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0 6px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
   .evd small{display:block;font:700 12px/1.3 var(--lille)}.evd b{font:400 34px/1.1 var(--over);color:var(--seg)}
   .ev strong{display:block;font:700 17px/1.3 var(--brod)}.ev span{font:500 13px/1.45 var(--lille);color:var(--graa)}
-  a.ev:hover strong{text-decoration:underline}
+  a.evt{color:inherit;text-decoration:none;display:block}a.evt:hover strong{text-decoration:underline}
   .side .mere{display:inline-block;padding:12px 0;font:700 14px var(--lille);color:var(--segt)}
   .deal{margin-top:24px;padding-top:24px;border-top:2px solid var(--seg)}
   .deal p{margin:0}.dm{font:700 14px/1.4 var(--lille);color:var(--ink)}
@@ -228,3 +228,100 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
   .under.mobil a{min-height:44px;padding-left:40px;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.usol,.rail .under{transition:none}}
+
+/* ===== Undersiderne ===== */
+.evd small{display:block;font:700 12px/1.3 var(--lille);color:var(--ink)}.evd b{font:400 34px/1.1 var(--over);color:var(--seg)}
+.layout,.simple-layout{display:block!important;max-width:1240px;margin:0 auto!important;padding:22px 28px 60px!important}
+.layout::after,.simple-layout::after{display:none!important}
+.layout .page-title,.layout .content-column,.simple-content{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;border:0!important}
+.wrap{max-width:none!important}
+/* Samme top som på forsiden */
+.masthead{border-bottom:1px solid var(--line)!important;padding:0!important;margin:0!important}
+.banner-split{display:flex!important;align-items:flex-end;gap:24px;padding:0 28px 10px!important;height:auto!important;max-width:none!important}
+.banner-left,.banner-right{flex:none!important;width:auto!important;padding:0!important;margin:0!important;display:block!important;height:auto!important;border:0!important}
+.banner-left img{height:92px!important;width:auto!important;margin:0!important;position:relative;top:-14px;mix-blend-mode:darken}
+.banner-right{flex:1!important;display:flex!important;justify-content:center}
+.banner-right img{width:min(620px,100%)!important;height:auto!important;margin:16px 0 0!important;mix-blend-mode:darken}
+/* Valg øverst på kalender og arkiv */
+.valg{display:flex;gap:2px 22px;overflow-x:auto;scrollbar-width:none;margin:4px 0 14px}.valg::-webkit-scrollbar{display:none}
+.valg button{flex:none;min-height:44px;padding:8px 0;border:0;border-bottom:3px solid transparent;background:none;font:700 15px var(--lille);color:var(--graa);cursor:pointer}
+.valg button[aria-pressed=true]{color:var(--segt);border-color:var(--seg)}.valg button:hover{color:var(--segt)}
+.kmnd{font:400 28px/1.1 var(--over)!important;text-transform:uppercase;color:var(--seg);margin:26px 0 8px}
+.kliste>.kmnd:first-child,.aliste>.kmnd:first-child{margin-top:4px}
+/* Fælleskalenderen */
+.cal-wrap{padding:0!important;margin:0!important;max-width:none!important;background:none!important;border:0!important}
+.kside{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.khoejre .mtop{display:flex;align-items:center;margin-bottom:4px}
+.khoejre .mtop b{flex:1;font:700 16px var(--lille)}.khoejre .mtop b::first-letter{text-transform:uppercase}
+.khoejre .mtop button{width:44px;height:44px;border:0;background:none;font-size:24px!important;color:var(--segt);cursor:pointer}.khoejre .mtop button:disabled{opacity:.3}
+.khoejre .mgit{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.khoejre .mgit i{font:500 12px/28px var(--lille);color:var(--graa)}
+.khoejre .mgit button{height:44px;padding:0;border:0;background:none;font:700 15px var(--lille);color:var(--ink);cursor:pointer}
+.khoejre .mgit button:disabled{font-weight:500;color:var(--graa);opacity:.6;cursor:default}
+.khoejre .mgit button.idag{background:radial-gradient(circle,var(--sol) 18px,transparent 18.5px);color:var(--ink);opacity:1}
+.khoejre .mgit button.valgt{box-shadow:inset 0 -3px 0 -1px var(--seg)}
+.ksoeg{width:100%;box-sizing:border-box;min-height:48px;margin:14px 0 6px;padding:0;border:0;border-bottom:2px solid var(--seg);border-radius:0;background:none;color:var(--ink);font:500 16px var(--lille)!important}
+.ksoeg::placeholder{color:var(--graa);opacity:1}
+.kindsend{display:inline-flex;align-items:center;min-height:44px;font:700 15px var(--lille)!important;color:var(--segt)!important;text-decoration:none}
+.kguide{display:block;margin-top:14px;text-decoration:none;color:var(--segt);font:700 15px var(--lille)}.kguide[hidden]{display:none}.kguide img{display:block;width:100%;height:auto;margin-bottom:8px}
+.kdag{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:16px 0 6px;border-top:1px solid var(--line)}
+.kdag .evd b{font-size:44px}.kdag .evd small{font-size:13px}
+.kev{display:block;padding:0 0 16px;color:var(--ink);text-decoration:none}
+.kev strong{display:block;font:700 19px/1.3 var(--brod)}a.kev:hover strong{text-decoration:underline}
+.kev span{display:block;font:700 13px/1.6 var(--lille)}.kev p{font:400 16px/1.5 var(--brod);margin:2px 0 0;color:var(--ink);max-width:62ch}
+.kflere,.kalle{min-height:48px;padding:0;border:0;background:none;font:700 16px var(--lille);color:var(--segt);cursor:pointer}
+@media(min-width:1000px){.kside{grid-template-columns:minmax(0,1fr) 344px;gap:48px}.khoejre{border-left:1px solid var(--line);padding-left:28px}}
+@media(max-width:999px){.kside .khoejre{order:-1;display:contents}.kside .maaned{order:-3}.kside .ksoeg{order:-2;margin:0}.kside .kindsend{order:-1;margin-top:-14px}.kside .kguide{order:3}}
+/* Guiden og Tilbud: store forsider */
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 24px;margin-top:10px}
+.gkort{display:block;color:var(--ink);text-decoration:none}.gkort img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.gkort small{display:block;font:500 12px/1.4 var(--lille);color:var(--graa);margin-top:12px}
+.gkort strong{display:block;font:400 23px/1.15 var(--over);text-transform:uppercase;color:var(--seg);margin-top:4px}.gkort:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.deal.stor{display:block;margin:6px 0 8px;padding:0;border:0}
+.deal.stor h2{font:700 15px/1.4 var(--lille)!important;color:var(--ink)!important;text-transform:none!important;margin:0}.deal.stor p{margin:0}.deal.stor .dm{font:500 15px/1.4 var(--lille)}
+.deal.stor .dt{font:400 clamp(64px,13vw,150px)/1 var(--over);text-transform:uppercase;color:var(--seg);margin:8px 0 18px}
+.deal.stor .ds{font:700 24px/1.3 var(--brod)}.deal.stor .dv{font:500 16px/1.6 var(--lille)}
+/* Arkivet */
+.aliste .rk{border-bottom:1px solid var(--line);text-decoration:none;box-sizing:border-box;max-width:900px}
+/* Et enkelt opslag */
+.enkelt{border:0!important;padding:0!important;margin:0!important;background:none!important;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.ebill img{display:block;width:100%!important;height:auto!important;border:0}
+.ebane{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:pointer}.ebane::-webkit-scrollbar{display:none}.ebane img{flex:0 0 100%;scroll-snap-align:start}
+.etekst .feature-headline{font-size:clamp(32px,5vw,48px)!important;margin:4px 0 10px!important}
+.etekst .teaser{font-size:19px!important}.etekst .del{min-height:48px;padding:0;border:0;background:none;font:700 15px var(--lille);color:var(--segt);cursor:pointer}
+#page-opslag .page-title a{font:700 15px var(--lille);color:var(--segt)!important}
+#page-opslag .page-title::after{display:none!important}
+@media(min-width:1000px){.feature.enkelt{display:grid!important;grid-template-columns:min(42%,480px) minmax(0,1fr)!important;gap:48px!important;align-items:start}.ebill{position:sticky;top:20px}}
+/* Lokal kunst */
+.kunst-kort,.kk-bill,.kk-sm{border-radius:0!important}.kunst-intro,.kunst-udstil{background:none!important;border:0!important;padding:0!important}
+.kk-titel{font:700 20px/1.3 var(--brod)!important}.kk-kunstner,.kk-meta{font:500 13px/1.5 var(--lille)!important}.kk-pris{font:700 14px/1.6 var(--lille)!important}.kk-mark{font:700 12px var(--lille)!important}
+/* Memes og Om */
+.section-sub{font:400 34px/1.1 var(--over)!important;text-transform:uppercase;color:var(--seg)!important}
+.arch-date{font:500 13px/1.5 var(--lille)!important;color:var(--graa)!important}
+.about-page{max-width:720px;margin:0!important}.about-page p,.about-page li{font:400 18px/1.6 var(--brod)!important;color:var(--ink)!important}
+.about-page h2{font:400 32px/1.1 var(--over)!important;text-transform:uppercase;color:var(--seg)!important;margin-top:36px!important}
+.about-page a{color:var(--segt)!important}
+@media(max-width:800px){
+  .layout,.simple-layout{padding:12px 12px 24px!important}
+  .banner-split{align-items:center;padding:6px 12px!important;gap:0}.banner-right{display:none!important}.banner-left img{height:66px!important;top:0}
+  .masthead .mtraad{display:block;flex:1 1 0;min-width:0;height:56px;margin-left:4px}
+  .kunst-tilbage{margin-top:0}.gitter{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.gkort strong{font-size:18px}
+  .aliste .rk{padding-left:0;padding-right:0}.layout .tidl{padding-left:0;padding-right:0}
+}
+
+.layout .proeve,.simple-layout .proeve{padding:0 0 4px}
+.kk-meta{color:var(--graa)!important}
+.memes-page{max-width:none!important;margin:0!important}.section-sub{text-align:left!important;border:0!important;margin:0 0 14px!important;padding:0!important}
+.featured-slot{text-align:left!important}.featured-slot>*{margin-left:0!important}
+.carousel-item,.fake-article-featured,.polaroid-featured{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.leder-card,.leder-card-head{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.leder-cards{border-top:2px solid var(--seg);margin-top:30px!important;padding-top:26px!important}
+.leder-card-head,.leder-card-head *{font:400 32px/1.15 var(--over)!important;text-transform:uppercase;color:var(--seg)!important}.leder-card-head{margin-bottom:14px!important}
+@media(min-width:801px){
+  .kk-kunstnere{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))!important;gap:32px 24px!important;border:0!important}
+  .kk-kunstnere .kunst-kort{display:block!important;border:0!important;padding:0!important}
+  .kk-kunstnere .kk-bill{display:block!important;width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:4/5!important;margin-bottom:12px}
+  .kk-kunstnere .kk-bill img{width:100%!important;height:100%!important;object-fit:cover}
+}
+@media(min-width:1000px){.memes-page{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:start}}
+.enkelt .feature-date{text-align:left!important}
