@@ -331,7 +331,7 @@
         if(serie(x.skilt+' '+x.navn)==='tilbud')a.setAttribute('data-serie','tilbud');
         a.appendChild(im);a.appendChild(ny('small','',x.dato));a.appendChild(ny('strong','',x.navn));g.appendChild(a);x.el.remove()});
       sp.insertBefore(g,sp.firstChild);
-      if(/\/tilbud\//.test(location.pathname))forsiden().then(function(d){var m=d.querySelector('.deal');if(!m)return;m=document.importNode(m,true);m.classList.add('stor');sp.insertBefore(m,g);g.insertAdjacentElement('beforebegin',ny('h2','tidl','Ugens tilbud'))}).catch(function(){});
+      if(/\/tilbud\//.test(location.pathname))forsiden().then(function(d){var m=d.querySelector('.deal');if(!m||dealSlut(m))return;m=document.importNode(m,true);m.classList.add('stor');sp.insertBefore(m,g);g.insertAdjacentElement('beforebegin',ny('h2','tidl','Ugens tilbud'))}).catch(function(){});
       return}
     var SEG=[['clickbait','Clickbait'],['raadhus','Djøf’sk'],['kbh','Københavneri'],['guide','Guider'],['sport','Sport'],['tilbud','Tilbud'],['memes','Memes']],li=ny('div','aliste');
     ting.forEach(function(x){x.s=/^(memes|scrapbog|oprustning|andedam)/.test(x.id)?'memes':serie(x.skilt+' '+x.navn)||(/^(ugen|todo|weekend|guide|jul2|nytaar)/.test(x.id)?'guide':/^sport/.test(x.id)?'sport':/^lu\d/.test(x.id)?'clickbait':/^ostfronten/.test(x.id)?'raadhus':'');x.el.remove()});
@@ -369,7 +369,11 @@
       b.tabIndex=0;b.onclick=function(e){if(e.target.tagName!=='IMG')return;var sidst=b.scrollLeft>=b.scrollWidth-b.clientWidth-4;b.scrollTo({left:sidst?0:b.scrollLeft+b.clientWidth,behavior:'smooth'})}}).catch(function(){});
   }
 
+  // Månedens deal vises til og med datoen i data-til (dansk tid). Derefter forsvinder den af sig selv, også under Tilbud.
+  function dealSlut(m){var t=m.getAttribute('data-til');return !!t&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Copenhagen'}).format(new Date())>t}
+
   function start(){
+    alle('aside.side .deal').forEach(function(m){if(dealSlut(m))m.parentNode.removeChild(m)});
     historier(document);
     alle('.fpost').forEach(opslag);
     alle('.feature').forEach(function(f){var h=f.querySelector('.feature-headline'),i=f.querySelector('.segment-sign');
