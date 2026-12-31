@@ -175,32 +175,37 @@
     fraLink();window.addEventListener('hashchange',fraLink);
   }
 
-  // ---- Undermenu under Overblik: folder sig ud i selve menuen. Tråden løber ned langs segmenterne, og solen følger musen. ----
+  // ---- Undermenuer under Overblik og Fælleskalender: folder sig ud i selve menuen. Tråden løber ned langs punkterne, og solen følger musen. ----
   function undermenu(){
-    var valgt=(/[?&]serie=([a-z]+)/.exec(location.search)||[])[1]||'';
-    function lav(hjem,medAlt){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),sol=ny('i','usol'),nu=null;
-      u.setAttribute('role','group');u.setAttribute('aria-label','Segmenter i Overblik');u.appendChild(sol);
+    var q=new URLSearchParams(location.search),kal=/\/faelleskalender\//.test(location.pathname);
+    var MENU=[
+      {k:'home',navn:'Segmenter i Overblik',alt:'Hele overblikket',felt:'serie',her:!!document.querySelector('.bane'),punkter:SEGMENTER.map(function(x){return [x[0],x[1],x[2]]})},
+      {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,8).map(function(x){return [x[0],x[1],'']})}];
+    function lav(hjem,m,medAlt){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?q.get(m.felt)||'':null,sol=ny('i','usol'),nu=null;
+      u.setAttribute('role','group');u.setAttribute('aria-label',m.navn);u.appendChild(sol);
       function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
-      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?serie='+id:'');if(s)a.setAttribute('data-serie',s);
+      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
         if(id===valgt){a.setAttribute('aria-current','true');nu=a}
         a.addEventListener('mouseenter',function(){til(a)});a.addEventListener('focus',function(){til(a)});u.appendChild(a)}
-      if(medAlt)punkt('','Hele overblikket','');
-      SEGMENTER.forEach(function(x){punkt(x[0],x[1],x[2])});
+      if(medAlt)punkt('',m.alt,'');
+      m.punkter.forEach(function(x){punkt(x[0],x[1],x[2])});
       u.addEventListener('mouseleave',function(){til(nu)});u.hjem=function(){til(nu)};til(null);return u}
-    var a=document.querySelector('nav.rail .ri[data-k=home]'),rail=a&&a.parentNode;
-    if(a&&!rail.querySelector('.under')){var d=lav(a,false);a.insertAdjacentElement('afterend',d);
-      // Den bliver åben, til musen forlader menuen, så punkterne nedenunder ikke hopper.
-      var aabn=function(){if(!rail.classList.contains('udfoldet')){rail.classList.add('udfoldet');d.hjem()}};
-      a.addEventListener('mouseenter',aabn);a.addEventListener('focus',aabn);
-      rail.addEventListener('mouseleave',function(){rail.classList.remove('udfoldet')});
-      rail.addEventListener('focusout',function(e){if(!rail.contains(e.relatedTarget)&&!rail.matches(':hover'))rail.classList.remove('udfoldet')})}
-    var t=document.querySelector('nav.tabbar .ri[data-k=home]');
-    if(t&&document.querySelector('.bane')){var m=lav(t,true);m.className+=' mobil';m.hidden=true;document.body.appendChild(m);
-      t.setAttribute('aria-expanded','false');
-      var saet=function(x){m.hidden=!x;t.setAttribute('aria-expanded',String(x));if(x)m.hjem()};
-      t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(m.hidden)});
-      document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target))saet(false)});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape')saet(false)})}
+    MENU.forEach(function(m){
+      var a=document.querySelector('nav.rail .ri[data-k='+m.k+']'),rail=a&&a.parentNode;if(!a)return;
+      var d=lav(a,m,false);a.insertAdjacentElement('afterend',d);
+      // En åben undermenu bliver åben, til musen forlader menuen, så punkterne ikke hopper væk under musen.
+      function luk(){rail.classList.remove('udfoldet');d.classList.remove('aaben')}
+      function aabn(){if(d.classList.contains('aaben'))return;[].forEach.call(rail.querySelectorAll('.under.aaben'),function(x){x.classList.remove('aaben')});rail.classList.add('udfoldet');d.classList.add('aaben');d.hjem()}
+      a.addEventListener('mouseenter',aabn);a.addEventListener('focus',aabn);rail.addEventListener('mouseleave',luk);
+      rail.addEventListener('focusout',function(e){if(!rail.contains(e.relatedTarget)&&!rail.matches(':hover'))luk()})});
+    // Mobil: man trykker på det punkt i bunden, man allerede står på.
+    MENU.forEach(function(m){
+      var t=document.querySelector('nav.tabbar .ri[data-k='+m.k+']');if(!t||!m.her)return;
+      var u=lav(t,m,true);u.className+=' mobil';u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');
+      function saet(x){u.hidden=!x;t.setAttribute('aria-expanded',String(x));if(x)u.hjem()}
+      t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(u.hidden)});
+      document.addEventListener('click',function(e){if(!u.hidden&&!u.contains(e.target))saet(false)});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')saet(false)})});
   }
 
   // ---- Kalenderen i højre kolonne (kun på computer). Samme ark som Fælleskalenderen. ----
@@ -265,19 +270,32 @@
     punkter.forEach(function(x){var k=ny('button','',x[1]);k.type='button';k.value=x[0];if(x[2])k.setAttribute('data-serie',x[2]);k.onclick=function(){saet(x[0])};n.appendChild(k)});
     n.saet=saet;return n}
 
+  // Undergrupperne i kalenderen. Børn, voksne, sport og lokalsamfund kommer fra arket. Resten findes ud fra ordene i arrangementet.
+  function harSlags(s){return function(x){return x.slags.indexOf(s)>=0}}
+  var GRUPPER=[
+    ['boern','Børn',harSlags('Børnekultur')],
+    ['voksne','Voksne',harSlags('Voksenkultur')],
+    ['musik','Musik',function(x){return /koncert|musik|music|jazz|blues|\bkor|sang|synge|opera|band\b|rytmik|\bfeat\b|solo|klaver/i.test(x.navn)||/koncert|jazz|blues|spiller op/i.test(x.tekst)}],
+    ['sport','Sport',harSlags('Sport')],
+    ['krea','Krea',function(x){return /strik|broderi|drejekursus|keramik|værksted|krea|grafik|hækl|repair|workshop|tegne|male(kursus|aften)/i.test(x.navn)&&!/korworkshop/i.test(x.navn)}],
+    ['film','Film og bøger',function(x){return /film|biograf|bio[A-ZG]|tumlingebio|bogshow|bogklub|bøger|litter|læse|forfatter/i.test(x.navn)}],
+    ['kirke','I kirkerne',function(x){return x.slags.indexOf('Sport')<0&&(/kirke|sognehus/i.test(x.sted)||/gudstjeneste|andagt|højmesse/i.test(x.navn))}],
+    ['lokalsamfund','Lokalsamfund',harSlags('Lokalsamfund')],
+    ['loppemarked','Loppemarked',harSlags('Loppemarked')]];
+
   // Fælleskalenderen: listen til venstre, månedsblad, søgning og ugens guide til højre.
   function kalenderside(){
     var w=document.querySelector('.cal-wrap');if(!w)return;
-    var ind=w.querySelector('.submit'),ks=ny('div','kside'),li=ny('div','kliste'),hj=ny('div','khoejre'),md=ny('div','maaned'),so=ny('input','ksoeg'),gu=ny('a','kguide'),valg={d:null},alt=[],slags='',maks=25;
+    var ind=w.querySelector('.submit'),ks=ny('div','kside'),li=ny('div','kliste'),hj=ny('div','khoejre'),md=ny('div','maaned'),so=ny('input','ksoeg'),gu=ny('a','kguide'),valg={d:null},alt=[],gruppe=null,maks=25,h1=document.querySelector('.page-title h1'),titel=h1?h1.textContent:'';
     so.type='search';so.placeholder='Søg i kalenderen';so.setAttribute('aria-label','Søg i kalenderen');
     hj.appendChild(md);hj.appendChild(so);if(ind){ind.className='kindsend';ind.textContent='Send et arrangement ind';hj.appendChild(ind)}
     var chips=ny('div');w.textContent='';w.appendChild(chips);ks.appendChild(li);ks.appendChild(hj);w.appendChild(ks);gu.hidden=true;hj.appendChild(gu);
     li.appendChild(ny('p','tip','Henter kalenderen…'));
-    function passer(x){var q=so.value.trim().toLowerCase();return (!slags||x.slags.indexOf(slags)>=0)&&(!q||(x.navn+' '+x.sted+' '+x.tekst).toLowerCase().indexOf(q)>=0)}
+    function passer(x){var q=so.value.trim().toLowerCase();return (!gruppe||gruppe[2](x))&&(!q||(x.navn+' '+x.sted+' '+x.tekst).toLowerCase().indexOf(q)>=0)}
     function liste(){li.textContent='';
       var l=alt.filter(passer).filter(function(x){return valg.d?+x.d===+valg.d:!forbi(x)}),sidst=null,mnd=null,dag;
       if(valg.d){var t=ny('button','kalle','Vis alle dage');t.type='button';t.onclick=function(){valg.d=null;tegn();liste()};li.appendChild(t)}
-      if(!l.length)li.appendChild(ny('p','tip',so.value||slags?'Der er ikke noget, der passer.':'Der er ikke flere arrangementer lige nu.'));
+      if(!l.length)li.appendChild(ny('p','tip',so.value?'Der er ikke noget, der passer.':gruppe?'Der er ikke noget i kalenderen under '+gruppe[1]+' lige nu.':'Der er ikke flere arrangementer lige nu.'));
       l.slice(0,maks).forEach(function(x){
         var my=x.d.getFullYear()*12+x.d.getMonth();if(my!==mnd){mnd=my;li.appendChild(ny('h2','kmnd',MDR[x.d.getMonth()]))}
         if(+x.d!==sidst){sidst=+x.d;var r=ny('div','kdag');r.appendChild(dagtal(x.d));dag=ny('div','kting');r.appendChild(dag);li.appendChild(r)}
@@ -285,11 +303,15 @@
       if(l.length>maks){var f=ny('button','kflere','Vis flere');f.type='button';f.onclick=function(){maks+=40;liste()};li.appendChild(f)}}
     var tegn=function(){};
     hentArk().catch(function(){return typeof STATIC_EVENTS!=='undefined'?tolk(STATIC_EVENTS,0,1,2,4,6,5,3):[]}).then(function(a){alt=a;
-      var navne={'Børnekultur':'Børn','Voksenkultur':'Voksne'},p=[['','Alle']];
-      ['Børnekultur','Voksenkultur','Sport','Loppemarked','Lokalsamfund','Natur'].forEach(function(s){if(alt.some(function(x){return x.slags.indexOf(s)>=0}))p.push([s,navne[s]||s])});
       tegn=maanedsblad(md,function(){return alt.filter(passer)},valg,liste);
-      var rk=valgrad('Vælg slags',p,function(v){slags=v;tegn();liste()});chips.appendChild(rk);
-      var c=/[?&]cat=([^&]+)/.exec(location.search),cv=c?decodeURIComponent(c[1]):'';rk.saet(p.some(function(x){return x[0]===cv})?cv:'');
+      // På computer vælges gruppen i menuen. På mobil ligger valget også øverst på siden.
+      var rk=valgrad('Vælg slags',[['','Alle']].concat(GRUPPER.filter(function(g){return alt.some(g[2])})),function(v){
+        gruppe=GRUPPER.filter(function(g){return g[0]===v})[0]||null;valg.d=null;maks=25;if(h1)h1.textContent=gruppe?gruppe[1]:titel;
+        try{history.replaceState(null,'',location.pathname+(v?'?vis='+v:''))}catch(e){}
+        tegn();liste()});
+      rk.classList.add('kunmobil');chips.appendChild(rk);
+      var gl={'Børnekultur':'boern','Voksenkultur':'voksne','Sport':'sport','Loppemarked':'loppemarked','Lokalsamfund':'lokalsamfund'},q=new URLSearchParams(location.search);
+      rk.saet(q.get('vis')||gl[q.get('cat')]||'');
       so.oninput=function(){tegn();liste()}});
     // Den nyeste guide fra forsiden.
     forsiden().then(function(d){var g=alle('.fpost',d).filter(function(p){var b=p.querySelector('.fname b');return b&&/^(ugeguiden|weekendguiden|guide til)/i.test(b.textContent.trim())})[0],im=g&&g.querySelector('.card img');if(!im)return;
