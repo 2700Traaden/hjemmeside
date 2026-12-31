@@ -122,8 +122,7 @@
     bane.addEventListener('click',function(e){if(fri)return;var c=e.target.closest('.card');if(!c)return;e.stopPropagation();e.preventDefault();tryk(poster.indexOf(c.closest('.fpost')))},true);
 
     function max(){return bane.scrollWidth-bane.clientWidth}
-    function pos(i){var p=poster[i];return Math.max(0,Math.min(max(),p.offsetLeft-poster[0].offsetLeft+start+p.offsetWidth/2-bane.clientWidth/2))}
-    var start=parseFloat(getComputedStyle(bane).paddingLeft)||0;
+    function pos(i){var p=poster[i];return Math.max(0,Math.min(max(),p.getBoundingClientRect().left-bane.getBoundingClientRect().left+bane.scrollLeft+p.offsetWidth/2-bane.clientWidth/2))}
     // Hvilket opslag man står ved, også midt mellem to. På brede skærme vises flere ad gangen, og så bruges andelen.
     function sted(){var m=max(),n=poster.length,x=bane.scrollLeft,i;if(m<=0||n<2)return n-1;
       for(i=0;i<n-1;i++)if(pos(i+1)-pos(i)<4)return Math.min(1,Math.max(0,x/m))*(n-1);
