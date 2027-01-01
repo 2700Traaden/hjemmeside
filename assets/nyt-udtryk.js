@@ -230,14 +230,22 @@
       lister().forEach(function(d){d.addEventListener('mouseenter',function(){clearTimeout(vent)})});
       rail.addEventListener('mouseleave',luk);
       rail.addEventListener('focusout',function(e){if(!rail.contains(e.relatedTarget)&&!rail.matches(':hover'))luk()})}
-    // Mobil: man trykker på det punkt i bunden, man allerede står på.
+    // Mobil: ét tryk på ikonet åbner en boks over menuen med navnet og undergrupperne. Næste tryk går til siden.
+    // Ikoner uden undergrupper (Memes og Om) går direkte til siden.
+    var bar=document.querySelector('nav.tabbar');if(!bar)return;
+    var NAVNE={home:'Overblik',cal:'Fælleskalender',guides:'2700 Guiden',kunst:'Lokal kunst',tilbud:'Tilbud 2700'},bokse=[];
+    function lukAlle(){bokse.forEach(function(x){x.u.hidden=true;x.t.setAttribute('aria-expanded','false');x.t.classList.remove('vist')});bar.classList.remove('aaben')}
     MENU.forEach(function(m){
-      var t=document.querySelector('nav.tabbar .ri[data-k='+m.k+']');if(!t||!m.her)return;
-      var u=lav(t,m,m.alt);u.className+=' mobil';u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');
-      function saet(x){u.hidden=!x;t.setAttribute('aria-expanded',String(x));if(x)u.hjem()}
-      t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(u.hidden)});
-      document.addEventListener('click',function(e){if(!u.hidden&&!u.contains(e.target))saet(false)});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape')saet(false)})});
+      var t=bar.querySelector('.ri[data-k='+m.k+']');if(!t)return;
+      var u=lav(t,m,NAVNE[m.k]);u.className+=' mobil';u.setAttribute('data-k',m.k);u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');bokse.push({t:t,u:u});
+      t.addEventListener('click',function(e){
+        var aaben=!u.hidden;if(aaben&&!m.her)return;
+        e.preventDefault();e.stopPropagation();lukAlle();if(aaben)return;
+        u.style.bottom=bar.offsetHeight-1+'px';u.hidden=false;t.setAttribute('aria-expanded','true');t.classList.add('vist');bar.classList.add('aaben');u.hjem()})});
+    // pointerdown, fordi Safari på iPhone ikke melder klik på almindelig tekst.
+    document.addEventListener('pointerdown',function(e){if(!e.target.closest('.under.mobil,nav.tabbar'))lukAlle()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')lukAlle()});
+    window.addEventListener('pagehide',lukAlle);
   }
 
   // ---- Kalenderen i højre kolonne (kun på computer). Samme ark som Fælleskalenderen. ----
