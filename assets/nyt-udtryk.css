@@ -343,3 +343,5 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
   .masthead .banner-right{display:block!important;flex:1 1 0!important;min-width:0;max-width:360px;width:auto!important;height:auto!important;padding:0!important;margin:0 0 0 auto!important;overflow:visible}
   .masthead .banner-right .skyline-icons{display:block!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;transform:none!important}
 }
+/* Mobil: logoet i halv størrelse, så skylinen får plads (Kristoffer, januar 2027) */
+@media(max-width:800px){.mast .ml,.masthead .banner-left img{height:33px!important;width:auto!important}}
