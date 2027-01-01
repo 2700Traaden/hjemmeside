@@ -57,3 +57,5 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Undergrupperne i kalenderen (Børn, Musik, Natur osv.) står i `GRUPPER` i `nyt-udtryk.js`. Børn, voksne, sport og lokalsamfund kommer fra kolonnen Arrangementstype i arket. Resten findes ud fra ord i titel og sted.
 - Farver følger serien: Clickbait #B5191F, Københavneri #D25B18, Djøfsk #C93D1A, Guide #D1803F, Sport #10542F, Tilbud #2F6190. Overskrifter i Anton, brødtekst i Lora, små tekster i Poppins.
 - Menuens ikoner (`assets/menutraad.js`) er valgt af Kristoffer: Overblik rød, Guiden orange, Kunst lyserød, Tilbud blå, Memes gul, resten oliven.
+- Undermenuen på computer står ved siden af menuen (ikke inde imellem punkterne), så Arkiv og Om altid kan nås. Behold det sådan.
+- Karrusellen henter selv alle forsider og prøver igen, hvis et billede fejler. Nye billeder skal være pushet sammen med opslaget.
