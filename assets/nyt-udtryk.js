@@ -191,11 +191,12 @@
     var q=new URLSearchParams(location.search),kal=/\/faelleskalender\//.test(location.pathname);
     var MENU=[
       {k:'home',navn:'Segmenter i Overblik',alt:'Hele overblikket',felt:'serie',her:!!document.querySelector('.bane'),punkter:SEGMENTER.map(function(x){return [x[0],x[1],x[2]]})},
-      {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,9).map(function(x){return [x[0],x[1],'']})}];
-    function lav(hjem,m,titel){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?q.get(m.felt)||'':null,sol=ny('i','usol'),nu=null;
+      {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,9).map(function(x){return [x[0],x[1],'']})},
+      {k:'guides',navn:'Guider',alt:'Alle guider',mappe:true,her:/\/guides\//.test(location.pathname),punkter:GUIDER.map(function(x){return [x[0],x[1],'']})}];
+    function lav(hjem,m,titel){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?(m.mappe?guideVist():q.get(m.felt)||''):null,sol=ny('i','usol'),nu=null;
       u.setAttribute('role','group');u.setAttribute('aria-label',m.navn);u.appendChild(sol);
       function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
-      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
+      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?m.mappe?id+'/':'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
         if(id===valgt){a.setAttribute('aria-current','true');nu=a}
         a.addEventListener('mouseenter',function(){til(a)});a.addEventListener('focus',function(){til(a)});u.appendChild(a)}
       if(titel){punkt('',titel,'');if(titel!==m.alt)u.querySelector('a').className='navn'}
@@ -349,17 +350,49 @@
   }
 
   // Guiden og Tilbud: store forsider i et gitter. Arkivet: tekstlinjer pr. måned.
+  // Undersiderne under Guiden. De tre faste guider findes i arkivet ud fra filnavnet. Spis og Indkøb er mærket med data-emne på guides/index.html.
+  var GUIDER=[
+    ['ugeguiden','Ugeguiden',/^ugen/,'arkiv/'],
+    ['weekendguiden','Weekendguiden',/^(todo)?weekend/,'arkiv/'],
+    ['maanedsguiden','Månedsguiden',/^maaned/,'arkiv/'],
+    ['spis','Spis',null,'guides/'],
+    ['indkoeb','Indkøb',null,'guides/']];
+  function guideVist(){var e=document.querySelector('[data-guide]');return e?e.getAttribute('data-guide'):''}
+  function guidekort(x){var a=ny('a','gkort'),im=ny('img');a.href=x.href;im.alt='';im.loading='lazy';im.width=1080;im.height=1350;
+    im.onerror=function(){im.onerror=null;im.src=x.skilt};im.src=x.forside;
+    a.appendChild(im);a.appendChild(ny('small','',x.lille));a.appendChild(ny('strong','',x.navn));return a}
+  function guideside(){
+    if(!/\/guides\//.test(location.pathname))return;
+    var sp=document.querySelector('.content-column'),vist=guideVist();if(!sp)return;
+    // Mobil: genveje øverst på siden. På computer ligger de i menuen.
+    var rk=ny('nav','valg kunmobil');rk.setAttribute('aria-label','Vælg guide');
+    [['','Alle']].concat(GUIDER).forEach(function(g){var a=ny('a','',g[1]);a.href=ROD+'guides/'+(g[0]?g[0]+'/':'');if(g[0]===vist)a.setAttribute('aria-current','page');rk.appendChild(a)});
+    sp.insertBefore(rk,sp.firstChild);var nu=rk.querySelector('[aria-current]');var frem=function(){if(nu)rk.scrollLeft+=nu.getBoundingClientRect().left-rk.getBoundingClientRect().left-(rk.clientWidth-nu.offsetWidth)/2};frem();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(frem);
+    var g=GUIDER.filter(function(x){return x[0]===vist})[0];if(!g)return;
+    var fejl=function(t){sp.appendChild(ny('p','tom',t))};
+    fetch(ROD+g[3]+'index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var d=new DOMParser().parseFromString(t,'text/html'),gi=ny('div','gitter'),li=ny('div','aliste');
+      alle('.feature',d).forEach(function(f){
+        var l=f.querySelector('.feature-headline a'),m=l&&/del\/([\w-]+)\.html/.exec(l.getAttribute('href')),i=f.querySelector('.segment-sign'),da=f.querySelector('.feature-date');if(!m)return;
+        if(g[2]?!g[2].test(m[1]):(f.getAttribute('data-emne')||'').split(' ').indexOf(g[0])<0)return;
+        var dato=da?da.textContent.trim():'',navn=l.textContent.trim();
+        // Guiderne fra før midten af oktober 2026 har ingen forside. De står som tekst nederst.
+        if(/2026$/.test(dato)&&/^(weekend0|ugen0|ugen1004|todoweekend100)/.test(m[1])){var r=ny('a','rk');r.href=ROD+'del/'+m[1]+'.html';r.setAttribute('data-serie','guide');r.appendChild(ny('small','',navn));r.appendChild(ny('span','',dato.replace(/\s+\d{4}$/,'')));r.insertAdjacentHTML('beforeend',PIL);li.appendChild(r);return}
+        // De faste guider hedder næsten det samme hver gang, så dér er datoen overskriften.
+        gi.appendChild(guidekort({href:ROD+'del/'+m[1]+'.html',navn:/^(ugen|todo|weekend)/.test(m[1])?dato.replace(/\s+\d{4}$/,''):navn,lille:/^(ugen|todo|weekend)/.test(m[1])?navn:dato,
+          forside:ROD+'assets/slides/'+m[1].replace('nytaarsmenuer-2700','nytaar2026')+'/01.webp',skilt:i?ROD+i.getAttribute('src').replace(/^(\.\.\/)+/,''):''}))});
+      if(gi.children.length)sp.appendChild(gi);if(li.children.length){sp.appendChild(ny('h2','tidl','Ældre guider'));sp.appendChild(li)}if(!gi.children.length&&!li.children.length)fejl('Der er ikke nogen guider her endnu.')}).catch(function(){fejl('Guiderne kunne ikke hentes. Prøv at genindlæse siden.')});
+  }
+
   function oversigt(){
     var sp=document.querySelector('.content-column'),f=sp?alle('.feature',sp).filter(function(x){return x.querySelector('a[href*="del/"]')}):[],arkiv=/\/arkiv\//.test(location.pathname);
     if(!f.length||document.querySelector('#page-opslag'))return;
     var ting=f.map(function(x){var a=x.querySelector('.feature-headline a'),i=x.querySelector('.segment-sign'),t=x.querySelector('.teaser'),d=x.querySelector('.feature-date');
       return {el:x,href:a.getAttribute('href'),id:/del\/([\w-]+)\.html/.exec(a.getAttribute('href'))[1],navn:a.textContent.trim(),img:i,skilt:i?i.alt:'',tekst:t?t.textContent.trim():'',dato:d?d.textContent.trim():''}});
     if(!arkiv){var g=ny('div','gitter');
-      ting.forEach(function(x){var a=ny('a','gkort'),im=ny('img');a.href=x.href;im.alt='';im.loading='lazy';im.width=1080;im.height=1350;
-        var ass=x.img?x.img.getAttribute('src').replace(/assets\/.*$/,'assets/'):'',id=x.id.replace('nytaarsmenuer-2700','nytaar2026');
-        im.onerror=function(){im.onerror=null;im.src=x.img.getAttribute('src')};im.src=ass+'slides/'+id+'/01.webp';
-        if(serie(x.skilt+' '+x.navn)==='tilbud')a.setAttribute('data-serie','tilbud');
-        a.appendChild(im);a.appendChild(ny('small','',x.dato));a.appendChild(ny('strong','',x.navn));g.appendChild(a);x.el.remove()});
+      ting.forEach(function(x){var ass=x.img?x.img.getAttribute('src').replace(/assets\/.*$/,'assets/'):'',id=x.id.replace('nytaarsmenuer-2700','nytaar2026');
+        var a=guidekort({href:x.href,navn:x.navn,lille:x.dato,forside:ass+'slides/'+id+'/01.webp',skilt:x.img?x.img.getAttribute('src'):''});
+        if(serie(x.skilt+' '+x.navn)==='tilbud')a.setAttribute('data-serie','tilbud');g.appendChild(a);x.el.remove()});
       sp.insertBefore(g,sp.firstChild);
       if(/\/tilbud\//.test(location.pathname))forsiden().then(function(d){var m=d.querySelector('.deal');if(!m||dealSlut(m))return;m=document.importNode(m,true);m.classList.add('stor');sp.insertBefore(m,g);g.insertAdjacentElement('beforebegin',ny('h2','tidl','Ugens tilbud'))}).catch(function(){});
       return}
@@ -410,7 +443,7 @@
       var s=serie((h?h.textContent:'')+' '+(i?i.alt:''))||(/\/guides\//.test(location.pathname)?'guide':'');if(s)f.setAttribute('data-serie',s)});
     if(/\/tilbud\//.test(location.pathname))document.body.setAttribute('data-serie','tilbud');
     forside();
-    kalenderside();oversigt();opslagside();
+    kalenderside();oversigt();guideside();opslagside();
     undermenu();
     kalender();window.addEventListener('resize',kalender);
   }

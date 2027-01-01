@@ -59,3 +59,5 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Menuens ikoner (`assets/menutraad.js`) er valgt af Kristoffer: Overblik rød, Guiden orange, Kunst lyserød, Tilbud blå, Memes gul, Arkiv lyseblå, Om lysegrøn, Kalender oliven.
 - Menuen på computer er kun ikoner og har fast bredde. Navnet kommer frem i en lille boks ved siden af, og ved Overblik og Kalender står undergrupperne under navnet. En sol viser, hvor man er. Toppen med logo og skyline går hele vejen over siden, og menuen begynder under den. Skærme uden mus viser navnene under ikonerne.
 - Karrusellen henter selv alle forsider og prøver igen, hvis et billede fejler. Nye billeder skal være pushet sammen med opslaget.
+- Guiden har undersider: `guides/ugeguiden/`, `weekendguiden/`, `maanedsguiden/`, `spis/` og `indkoeb/`. De fylder sig selv. Uge-, weekend- og månedsguider findes i `arkiv/index.html` ud fra filnavnet (`ugenMMDD`, `todoweekendMMDD`, `maanedMMDD`), så der skal ikke rettes noget på undersiderne.
+- Spis og Indkøb: giv guiden `data-emne="spis"` eller `data-emne="indkoeb"` på `<article class="feature">` i `guides/index.html` (begge dele: `data-emne="spis indkoeb"`).

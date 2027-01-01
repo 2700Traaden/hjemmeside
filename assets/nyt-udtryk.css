@@ -376,3 +376,8 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 }
 /* Bolle-å må ikke skæres af i overskrifter */
 .page-title{overflow:visible!important}
+/* Guidens undersider: genveje på mobil */
+.valg a{flex:none;display:flex;align-items:center;min-height:44px;border-bottom:3px solid transparent;font:700 15px var(--lille);color:var(--graa);text-decoration:none;box-sizing:border-box}
+.valg a[aria-current]{color:var(--segt);border-color:var(--seg)}
+.tom{font:400 18px/1.6 var(--brod)}
+@media(max-width:800px){.valg.kunmobil{margin:0 -12px 10px;padding:0 12px}}
