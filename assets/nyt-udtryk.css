@@ -230,7 +230,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 @media(min-width:801px) and (hover:hover){.rail .ri span,.rail:hover .ri span,.rail:focus-within .ri span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}}
 /* Tablets uden mus kan ikke holde over ikonet: dér står navnene under ikonerne */
 @media(min-width:801px) and (hover:none){.rail .ri span{opacity:1!important;font-size:11px}.rail .ri svg{height:calc(var(--ih) - 30px)}.rail .under.ene{display:none}}
-.rail .under{position:absolute;left:calc(var(--menu) - 1px);z-index:2;width:max-content;max-height:calc(100dvh - 16px);padding:10px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:1px solid #D1803F;border-radius:0 16px 16px 0;box-shadow:8px 10px 24px rgba(43,42,34,.10)}
+.rail .under{position:absolute;left:calc(var(--menu) - 1px);z-index:2;width:max-content;max-height:calc(100dvh - 16px);padding:10px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:2px solid #D1803F}
 .rail .under.aaben{visibility:visible;opacity:1;transform:none}
 .rail .under::before{left:25px;top:31px;bottom:31px}.rail .under .usol{left:26px}
 .rail .under a{padding-left:48px;min-height:34px}
@@ -381,3 +381,16 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 .valg a[aria-current]{color:var(--segt);border-color:var(--seg)}
 .tom{font:400 18px/1.6 var(--brod)}
 @media(max-width:800px){.valg.kunmobil{margin:0 -12px 10px;padding:0 12px}}
+/* Kantet som resten af udtrykket */
+.ri{border-radius:0!important}
+/* Undersider til Tilbud og Lokal kunst */
+.forklar{max-width:720px}.forklar p,.forklar li{font:400 18px/1.6 var(--brod);color:var(--ink);margin:0 0 14px}.forklar ul{margin:0 0 18px;padding-left:20px}.forklar li{margin:0 0 6px}
+.forklar h2{font:400 30px/1.15 var(--over);text-transform:uppercase;color:var(--seg);margin:34px 0 12px}.forklar a{color:var(--segt);font-weight:600}
+.dealplads{margin-bottom:34px}
+.content-column>.tilbutikker{border-top:2px solid var(--seg);margin-top:40px}.tilbutikker h2{margin-top:22px}
+form.udstil{display:grid;gap:18px;max-width:720px;margin:6px 0 30px}
+form.udstil label{display:block;font:700 15px/1.5 var(--lille);color:var(--ink)}form.udstil small{display:block;font:500 13px/1.5 var(--lille);color:var(--graa)}
+form.udstil input,form.udstil textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #8a8375;border-radius:0;background:#fff;font:400 17px/1.5 var(--brod)!important;color:var(--ink)}
+form.udstil :focus-visible{outline:3px solid var(--sol);outline-offset:1px}
+.knapper{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.knapper button{min-height:48px;padding:0 22px;border:0;border-radius:0;background:#A34E12;color:#fff;font:700 16px var(--lille);cursor:pointer}.knapper .kopi{background:none;color:var(--segt);padding:0;text-decoration:underline;text-underline-offset:4px}

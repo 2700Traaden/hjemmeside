@@ -192,11 +192,13 @@
     var MENU=[
       {k:'home',navn:'Segmenter i Overblik',alt:'Hele overblikket',felt:'serie',her:!!document.querySelector('.bane'),punkter:SEGMENTER.map(function(x){return [x[0],x[1],x[2]]})},
       {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,9).map(function(x){return [x[0],x[1],'']})},
-      {k:'guides',navn:'Guider',alt:'Alle guider',mappe:true,her:/\/guides\//.test(location.pathname),punkter:GUIDER.map(function(x){return [x[0],x[1],'']})}];
-    function lav(hjem,m,titel){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?(m.mappe?guideVist():q.get(m.felt)||''):null,sol=ny('i','usol'),nu=null;
+      {k:'guides',navn:'Guider',alt:'Alle guider',mappe:true,her:/\/guides\//.test(location.pathname),punkter:GUIDER.map(function(x){return [x[0],x[1],'']})},
+      {k:'kunst',navn:'Lokal kunst',alt:'',mappe:true,her:/\/kunst\//.test(location.pathname),vist:sideVist('galleri'),punkter:KUNST.map(function(x){return [x[0],x[1],'']})},
+      {k:'tilbud',navn:'Tilbud',alt:'Alle tilbud',mappe:true,her:/\/tilbud\//.test(location.pathname),vist:sideVist(''),punkter:TILBUD.map(function(x){return [x[0],x[1],'']})}];
+    function lav(hjem,m,titel){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?('vist' in m?m.vist:m.mappe?guideVist():q.get(m.felt)||''):null,sol=ny('i','usol'),nu=null;
       u.setAttribute('role','group');u.setAttribute('aria-label',m.navn);u.appendChild(sol);
       function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
-      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?m.mappe?id+'/':'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
+      function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id&&id!=='galleri'?m.mappe?id+'/':'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
         if(id===valgt){a.setAttribute('aria-current','true');nu=a}
         a.addEventListener('mouseenter',function(){til(a)});a.addEventListener('focus',function(){til(a)});u.appendChild(a)}
       if(titel){punkt('',titel,'');if(titel!==m.alt)u.querySelector('a').className='navn'}
@@ -358,16 +360,22 @@
     ['spis','Spis',null,'guides/'],
     ['indkoeb','Indkøb',null,'guides/']];
   function guideVist(){var e=document.querySelector('[data-guide]');return e?e.getAttribute('data-guide'):''}
+  // Undersiderne under Tilbud og Lokal kunst. Galleriet er selve forsiden af Kunsthallen.
+  var TILBUD=[['deals','2700 Deals'],['ugens','Ugens tilbud']],KUNST=[['galleri','Galleri'],['udstil','Udstil']];
+  function sideVist(std){var e=document.querySelector('[data-side]');return e?e.getAttribute('data-side'):std}
+  // Mobil: genveje øverst på siden. På computer ligger de i menuen.
+  function genveje(sp,navn,base,liste,vist){
+    var rk=ny('nav','valg kunmobil');rk.setAttribute('aria-label',navn);
+    liste.forEach(function(g){var a=ny('a','',g[1]);a.href=ROD+base+(g[0]&&g[0]!=='galleri'?g[0]+'/':'');if(g[0]===vist)a.setAttribute('aria-current','page');rk.appendChild(a)});
+    sp.insertBefore(rk,sp.firstChild);var nu=rk.querySelector('[aria-current]');
+    var frem=function(){if(nu)rk.scrollLeft+=nu.getBoundingClientRect().left-rk.getBoundingClientRect().left-(rk.clientWidth-nu.offsetWidth)/2};frem();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(frem)}
   function guidekort(x){var a=ny('a','gkort'),im=ny('img');a.href=x.href;im.alt='';im.loading='lazy';im.width=1080;im.height=1350;
     im.onerror=function(){im.onerror=null;im.src=x.skilt};im.src=x.forside;
     a.appendChild(im);a.appendChild(ny('small','',x.lille));a.appendChild(ny('strong','',x.navn));return a}
   function guideside(){
     if(!/\/guides\//.test(location.pathname))return;
     var sp=document.querySelector('.content-column'),vist=guideVist();if(!sp)return;
-    // Mobil: genveje øverst på siden. På computer ligger de i menuen.
-    var rk=ny('nav','valg kunmobil');rk.setAttribute('aria-label','Vælg guide');
-    [['','Alle']].concat(GUIDER).forEach(function(g){var a=ny('a','',g[1]);a.href=ROD+'guides/'+(g[0]?g[0]+'/':'');if(g[0]===vist)a.setAttribute('aria-current','page');rk.appendChild(a)});
-    sp.insertBefore(rk,sp.firstChild);var nu=rk.querySelector('[aria-current]');var frem=function(){if(nu)rk.scrollLeft+=nu.getBoundingClientRect().left-rk.getBoundingClientRect().left-(rk.clientWidth-nu.offsetWidth)/2};frem();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(frem);
+    genveje(sp,'Vælg guide','guides/',[['','Alle']].concat(GUIDER),vist);
     var g=GUIDER.filter(function(x){return x[0]===vist})[0];if(!g)return;
     var fejl=function(t){sp.appendChild(ny('p','tom',t))};
     fetch(ROD+g[3]+'index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
@@ -384,6 +392,32 @@
       if(gi.children.length)sp.appendChild(gi);if(li.children.length){sp.appendChild(ny('h2','tidl','Ældre guider'));sp.appendChild(li)}if(!gi.children.length&&!li.children.length)fejl('Der er ikke nogen guider her endnu.')}).catch(function(){fejl('Guiderne kunne ikke hentes. Prøv at genindlæse siden.')});
   }
 
+  // Månedens deal hentes fra forsiden, så den kun skal rettes ét sted.
+  function visDeal(foer,tom){return forsiden().then(function(d){var m=d.querySelector('.deal');
+    if(!m||dealSlut(m)){if(tom)foer.insertBefore(ny('p','tom','Den næste deal er på vej. Kig forbi igen om lidt.'),foer.firstChild);return}
+    m=document.importNode(m,true);m.classList.add('stor');foer.insertBefore(m,foer.querySelector('.valg')?foer.querySelector('.valg').nextSibling:foer.firstChild)}).catch(function(){})}
+  function tilbudside(){
+    if(!/\/tilbud\//.test(location.pathname))return;
+    var sp=document.querySelector('.content-column'),vist=sideVist('');if(!sp)return;
+    genveje(sp,'Vælg tilbud','tilbud/',[['','Alle']].concat(TILBUD),vist);
+    if(vist==='deals')visDeal(sp.querySelector('.dealplads'),true);
+    if(vist==='ugens')fetch(ROD+'tilbud/index.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var d=new DOMParser().parseFromString(t,'text/html'),gi=ny('div','gitter');
+      alle('.feature',d).forEach(function(f){var l=f.querySelector('.feature-headline a'),m=l&&/del\/(tilbud\d+)\.html/.exec(l.getAttribute('href')),i=f.querySelector('.segment-sign'),da=f.querySelector('.feature-date');if(!m)return;
+        gi.appendChild(guidekort({href:ROD+'del/'+m[1]+'.html',navn:l.textContent.trim(),lille:da?da.textContent.trim():'',forside:ROD+'assets/slides/'+m[1]+'/01.webp',skilt:i?ROD+i.getAttribute('src').replace(/^(\.\.\/)+/,''):''}))});
+      sp.insertBefore(gi,sp.querySelector('.tilbutikker'))}).catch(function(){})}
+  function kunstside(){
+    if(!/\/kunst\//.test(location.pathname))return;
+    var sp=document.querySelector('.content-column');if(!sp)return;
+    if(!document.querySelector('.kunst-tilbage'))genveje(sp,'Vælg side','kunst/',KUNST,sideVist('galleri'));
+    // Udstil: felterne bliver til en færdig mail. Billederne vedhæfter man selv i mailen.
+    var f=document.querySelector('form.udstil');if(!f)return;
+    function tekst(){return alle('[name]',f).map(function(e){return e.getAttribute('data-navn')+': '+e.value.trim()}).join('\n')}
+    f.addEventListener('submit',function(e){e.preventDefault();
+      location.href='mailto:'+f.getAttribute('data-til')+'?subject='+encodeURIComponent('Kunsthallen: '+f.elements.navn.value.trim())+'&body='+encodeURIComponent('Hej Tråden\n\nJeg vil gerne udstille i Kunsthallen.\n\n'+tekst()+'\n\nHUSK: Vedhæft billederne her i mailen (JPEG eller PNG).\n')});
+    var k=f.querySelector('.kopi');k.addEventListener('click',function(){var ok=function(){k.textContent='Teksten er kopieret'};
+      if(navigator.clipboard)navigator.clipboard.writeText(tekst()).then(ok,function(){});setTimeout(function(){k.textContent='Kopiér teksten'},2500)})}
+
   function oversigt(){
     var sp=document.querySelector('.content-column'),f=sp?alle('.feature',sp).filter(function(x){return x.querySelector('a[href*="del/"]')}):[],arkiv=/\/arkiv\//.test(location.pathname);
     if(!f.length||document.querySelector('#page-opslag'))return;
@@ -394,7 +428,11 @@
         var a=guidekort({href:x.href,navn:x.navn,lille:x.dato,forside:ass+'slides/'+id+'/01.webp',skilt:x.img?x.img.getAttribute('src'):''});
         if(serie(x.skilt+' '+x.navn)==='tilbud')a.setAttribute('data-serie','tilbud');g.appendChild(a);x.el.remove()});
       sp.insertBefore(g,sp.firstChild);
-      if(/\/tilbud\//.test(location.pathname))forsiden().then(function(d){var m=d.querySelector('.deal');if(!m||dealSlut(m))return;m=document.importNode(m,true);m.classList.add('stor');sp.insertBefore(m,g);g.insertAdjacentElement('beforebegin',ny('h2','tidl','Ugens tilbud'))}).catch(function(){});
+      if(/\/tilbud\//.test(location.pathname)){
+        g.insertAdjacentElement('beforebegin',ny('h2','tidl','Ugens tilbud'));
+        var andre=alle('.gkort',g).filter(function(a){return !/del\/tilbud/.test(a.getAttribute('href'))});
+        if(andre.length){var g2=ny('div','gitter');andre.forEach(function(a){g2.appendChild(a)});g.insertAdjacentElement('afterend',g2);g2.insertAdjacentElement('beforebegin',ny('h2','tidl','Guide til butikkerne'))}
+        visDeal(sp,false)}
       return}
     var SEG=[['clickbait','Clickbait'],['raadhus','Djøf’sk'],['kbh','Københavneri'],['guide','Guider'],['sport','Sport'],['tilbud','Tilbud'],['memes','Memes']],li=ny('div','aliste');
     ting.forEach(function(x){x.s=/^(memes|scrapbog|oprustning|andedam)/.test(x.id)?'memes':serie(x.skilt+' '+x.navn)||(/^(ugen|todo|weekend|guide|jul2|nytaar)/.test(x.id)?'guide':/^sport/.test(x.id)?'sport':/^lu\d/.test(x.id)?'clickbait':/^ostfronten/.test(x.id)?'raadhus':'');x.el.remove()});
@@ -443,7 +481,7 @@
       var s=serie((h?h.textContent:'')+' '+(i?i.alt:''))||(/\/guides\//.test(location.pathname)?'guide':'');if(s)f.setAttribute('data-serie',s)});
     if(/\/tilbud\//.test(location.pathname))document.body.setAttribute('data-serie','tilbud');
     forside();
-    kalenderside();oversigt();guideside();opslagside();
+    kalenderside();oversigt();guideside();tilbudside();kunstside();opslagside();
     undermenu();
     kalender();window.addEventListener('resize',kalender);
   }

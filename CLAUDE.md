@@ -61,3 +61,6 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Karrusellen henter selv alle forsider og prøver igen, hvis et billede fejler. Nye billeder skal være pushet sammen med opslaget.
 - Guiden har undersider: `guides/ugeguiden/`, `weekendguiden/`, `maanedsguiden/`, `spis/` og `indkoeb/`. De fylder sig selv. Uge-, weekend- og månedsguider findes i `arkiv/index.html` ud fra filnavnet (`ugenMMDD`, `todoweekendMMDD`, `maanedMMDD`), så der skal ikke rettes noget på undersiderne.
 - Spis og Indkøb: giv guiden `data-emne="spis"` eller `data-emne="indkoeb"` på `<article class="feature">` i `guides/index.html` (begge dele: `data-emne="spis indkoeb"`).
+- Tilbud har undersiderne `tilbud/deals/` (2700 Deals: månedens deal, hentes fra forsiden) og `tilbud/ugens/` (Ugens tilbud: finder selv `tilbudMMDD` i `tilbud/index.html`). Ret kun de to kilder, ikke undersiderne.
+- Lokal kunst har Galleri (`kunst/`) og Udstil (`kunst/udstil/`). Formularen på Udstil åbner en færdig mail til kontakt@2700tråden.dk. Der gemmes ikke noget på siden.
+- Bokse, knapper og billeder er kantede. Brug ikke runde hjørner og skygger.
