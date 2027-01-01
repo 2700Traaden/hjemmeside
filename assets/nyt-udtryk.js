@@ -207,10 +207,13 @@
     // Computer: undermenuen kommer frem ved siden af punktet. Går musen til et andet punkt, lukker den igen.
     var rail=document.querySelector('nav.rail');
     if(rail){var vent=0;
+      // Korte navne under ikonerne, de samme som på mobilen.
+      var kort={home:'Overblik',cal:'Kalender',guides:'Guiden',kunst:'Kunst',tilbud:'Tilbud',meme:'Memes',arkiv:'Arkiv'};
+      alle('.ri',rail).forEach(function(a){var s=a.querySelector('span');if(s)s.textContent=kort[a.getAttribute('data-k')]||'Om'});
       var lister=function(){return alle('.under',rail)};
       var luk=function(){clearTimeout(vent);rail.classList.remove('udfoldet');lister().forEach(function(x){x.classList.remove('aaben')})};
       var skift=function(a){var d=lister().filter(function(x){return x.ejer===a})[0];luk();if(!d)return;
-        var t=a.offsetTop+a.offsetHeight/2-26;d.style.top=Math.max(8,Math.min(t,rail.clientHeight-d.offsetHeight-8))+'px';
+        var t=a.offsetTop;d.style.top=Math.max(8,Math.min(t,rail.clientHeight-d.offsetHeight-8))+'px';
         rail.classList.add('udfoldet');d.classList.add('aaben');d.hjem()};
       alle('.ri',rail).forEach(function(a){
         a.addEventListener('mouseenter',function(){clearTimeout(vent);
