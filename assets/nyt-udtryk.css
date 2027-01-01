@@ -217,18 +217,28 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 .under a{position:relative;display:flex;align-items:center;min-height:36px;padding-left:68px;font:500 15px var(--lille);color:var(--green);text-decoration:none;white-space:nowrap}
 .under a:hover,.under a:focus-visible,.under a[aria-current]{color:var(--segt)}
 .under a[aria-current]{font-weight:700}
-/* Computer: menuen har fast bredde med navnene under ikonerne som på mobilen. Undermenuen er en lille boks ved siden af. */
+/* Computer: menuen er kun ikoner. Navnet kommer frem i en lille boks ved siden af, og ved Overblik og Kalender står undergrupperne under navnet. */
 @media(min-width:801px){
-  .rail,.rail:hover,.rail:focus-within{width:88px;overflow:visible;box-shadow:none;padding:12px 4px;gap:4px}
-  .rail .ri{flex-direction:column;justify-content:center;gap:4px;padding:7px 0;width:100%}
+  .rail,.rail:hover,.rail:focus-within{width:var(--menu);top:var(--top);overflow:visible;box-shadow:none;padding:8px 0;gap:0}
+  .rail .ri{flex-direction:column;justify-content:center;gap:3px;padding:0;width:100%;min-height:0;height:var(--ih)}
   .rail .ri:hover{background:none}
-  .rail .ri svg{height:44px;transition:transform .18s ease}.rail .ri:hover svg{transform:translateY(-2px)}
-  .rail .ri span,.rail:hover .ri span,.rail:focus-within .ri span{opacity:1;font-size:12px;line-height:1.3}
+  .rail .ri svg{height:calc(var(--ih) - 18px);transition:transform .18s ease}.rail .ri:hover svg{transform:translateY(-2px)}
+  .rail .ri span{font-size:12px;line-height:1.3}
+  /* Solen på stregen viser, hvor man er */
+  .rail .ri.on::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 4px var(--cream)}
 }
-.rail .under{position:absolute;left:87px;z-index:2;width:max-content;min-width:180px;max-height:calc(100dvh - 16px);padding:14px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:1px solid #D1803F;border-radius:0 16px 16px 0;box-shadow:8px 10px 24px rgba(43,42,34,.10)}
+@media(min-width:801px) and (hover:hover){.rail .ri span,.rail:hover .ri span,.rail:focus-within .ri span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}}
+/* Tablets uden mus kan ikke holde over ikonet: dér står navnene under ikonerne */
+@media(min-width:801px) and (hover:none){.rail .ri span{opacity:1!important;font-size:11px}.rail .ri svg{height:calc(var(--ih) - 30px)}.rail .under.ene{display:none}}
+.rail .under{position:absolute;left:calc(var(--menu) - 1px);z-index:2;width:max-content;max-height:calc(100dvh - 16px);padding:10px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:1px solid #D1803F;border-radius:0 16px 16px 0;box-shadow:8px 10px 24px rgba(43,42,34,.10)}
 .rail .under.aaben{visibility:visible;opacity:1;transform:none}
-.rail .under::before{left:25px;top:22px;bottom:32px}.rail .under .usol{left:26px}.rail .under.start .usol{margin-top:14px}
+.rail .under::before{left:25px;top:31px;bottom:31px}.rail .under .usol{left:26px}
 .rail .under a{padding-left:48px;min-height:34px}
+.rail .under .navn{min-height:42px;font:400 24px/1 var(--over);text-transform:uppercase;letter-spacing:.01em;color:var(--nf,#5F6238)}
+.rail .under.ene{padding:8px 26px 8px 0}.rail .under.ene::before{display:none}
+.rail.udfoldet .ri.on::after{display:none}
+.under[data-k=arkiv]{--nf:#2C7CA6}.under[data-k=info]{--nf:#58802B}.ri.on[data-k=arkiv]{color:#2C7CA6}.ri.on[data-k=info]{color:#58802B}
+.under[data-k=home]{--nf:#C8432B}.under[data-k=guides]{--nf:#B8651F}.under[data-k=kunst]{--nf:#B8476B}.under[data-k=tilbud]{--nf:#2F6190}.under[data-k=meme]{--nf:#946200}
 .under.mobil{display:none}
 @media(max-width:800px){
   .under.mobil{display:block;position:fixed;left:0;right:0;bottom:99px;z-index:19;padding:14px 12px 10px;background:var(--cream);border-top:1px solid var(--line);max-height:calc(100dvh - 120px);overflow-y:auto}
@@ -350,5 +360,16 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 }
 /* Mobil: logoet i halv størrelse, så skylinen får plads (Kristoffer, januar 2027) */
 @media(max-width:800px){.mast .ml,.masthead .banner-left img{height:33px!important;width:auto!important}}
-/* Lave computerskærme: hele menuen skal kunne ses */
-@media(min-width:801px) and (max-height:680px){.rail,.rail:hover,.rail:focus-within{gap:0;padding-top:6px;padding-bottom:6px}.rail .ri{min-height:0;height:calc((100dvh - 12px)/8);padding:0;gap:2px}.rail .ri svg{height:min(44px,calc((100dvh - 12px)/8 - 24px))}}
+/* Computer: toppen går hele vejen over siden, og menuen begynder under den. En tråd forbinder logoet og skylinen. */
+@media(min-width:801px){
+  :root{--menu:68px;--sky:clamp(480px,52vw,860px);--top:calc(var(--sky)*.196 + 20px);--ih:min(64px,calc((100dvh - var(--top) - 16px)/8))}
+  .shell{margin-left:var(--menu);padding-top:0}.pagefoot{margin-left:var(--menu)}body.har-menu{padding-left:var(--menu)}
+  .mast,body.har-menu .masthead{box-sizing:border-box;margin-left:calc(-1*var(--menu))!important;width:calc(100% + var(--menu));height:var(--top);padding:0!important}
+  .mast,.masthead .banner-split{position:relative;display:flex!important;align-items:center;justify-content:space-between;gap:0;padding:0 28px!important;height:var(--top)!important}
+  .masthead .banner-split{height:calc(var(--top) - 1px)!important}
+  .mast .ml,.masthead .banner-left img{height:92px!important;top:0!important;margin:0!important}
+  .masthead .banner-right{flex:none!important;display:block!important}
+  .mast .ms,.masthead .banner-right .skyline-icons{width:var(--sky)!important;max-width:none!important;height:auto!important;margin:0!important;flex:none;display:block}
+  .mast::after,.masthead .banner-split::after{content:"";position:absolute;left:236px;right:calc(28px + var(--sky)*.989);top:calc(50% + var(--sky)*.0503 - 8px);height:16px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 16' preserveAspectRatio='none'%3E%3Cpath d='M0 9C18 16 30 1 52 6S84 12 100 8' fill='none' stroke='%234F5A3A' stroke-width='1.8' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+}

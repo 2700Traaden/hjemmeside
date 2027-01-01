@@ -192,33 +192,37 @@
     var MENU=[
       {k:'home',navn:'Segmenter i Overblik',alt:'Hele overblikket',felt:'serie',her:!!document.querySelector('.bane'),punkter:SEGMENTER.map(function(x){return [x[0],x[1],x[2]]})},
       {k:'cal',navn:'Vælg slags i kalenderen',alt:'Hele kalenderen',felt:'vis',her:kal,punkter:GRUPPER.slice(0,9).map(function(x){return [x[0],x[1],'']})}];
-    function lav(hjem,m,medAlt){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?q.get(m.felt)||'':null,sol=ny('i','usol'),nu=null;
+    function lav(hjem,m,titel){var u=ny('div','under'),base=hjem.getAttribute('href').replace(/[?#].*$/,''),valgt=m.her?q.get(m.felt)||'':null,sol=ny('i','usol'),nu=null;
       u.setAttribute('role','group');u.setAttribute('aria-label',m.navn);u.appendChild(sol);
       function til(a){sol.style.top=a?(a.offsetTop+a.offsetHeight/2)+'px':'0px';u.classList.toggle('start',!a)}
       function punkt(id,navn,s){var a=ny('a','',navn);a.href=base+(id?'?'+m.felt+'='+id:'');if(s)a.setAttribute('data-serie',s);
         if(id===valgt){a.setAttribute('aria-current','true');nu=a}
         a.addEventListener('mouseenter',function(){til(a)});a.addEventListener('focus',function(){til(a)});u.appendChild(a)}
-      if(medAlt)punkt('',m.alt,'');
+      if(titel){punkt('',titel,'');if(titel!==m.alt)u.querySelector('a').className='navn'}
       m.punkter.forEach(function(x){punkt(x[0],x[1],x[2])});
-      u.addEventListener('mouseleave',function(){til(nu)});u.hjem=function(){til(nu)};til(null);return u}
-    MENU.forEach(function(m){
-      var a=document.querySelector('nav.rail .ri[data-k='+m.k+']');if(!a)return;
-      var d=lav(a,m,false);a.insertAdjacentElement('afterend',d);d.ejer=a});
-    // Computer: undermenuen kommer frem ved siden af punktet. Går musen til et andet punkt, lukker den igen.
+      u.addEventListener('mouseleave',function(){u.hjem()});u.hjem=function(){til(nu||(titel!==m.alt?u.querySelector('a'):null))};u.hjem();return u}
+    // Computer: navnet, og ved Overblik og Kalender også undergrupperne, kommer frem i en boks ved siden af ikonet.
     var rail=document.querySelector('nav.rail');
     if(rail){var vent=0;
-      // Korte navne under ikonerne, de samme som på mobilen.
-      var kort={home:'Overblik',cal:'Kalender',guides:'Guiden',kunst:'Kunst',tilbud:'Tilbud',meme:'Memes',arkiv:'Arkiv'};
-      alle('.ri',rail).forEach(function(a){var s=a.querySelector('span');if(s)s.textContent=kort[a.getAttribute('data-k')]||'Om'});
+      // Menuen begynder under toppen og følger med op, når man ruller ned.
+      var hoved=document.querySelector('header.mast,header.masthead'),foelg=function(){rail.style.top=(hoved?Math.max(0,Math.round(hoved.getBoundingClientRect().bottom)):0)+'px'};
+      window.addEventListener('scroll',foelg,{passive:true});window.addEventListener('resize',foelg);window.addEventListener('load',foelg);foelg();
+      alle('.ri',rail).forEach(function(a){
+        var k=a.getAttribute('data-k'),s=a.querySelector('span'),navn=s?s.textContent:a.getAttribute('aria-label')||'';
+        var m=MENU.filter(function(x){return x.k===k})[0],d=lav(a,m||{navn:navn,felt:'',her:false,punkter:[]},navn);
+        // Uden mus står et kort navn under ikonet i stedet for boksen.
+        if(s&&window.matchMedia('(hover:none)').matches)s.textContent={cal:'Kalender',guides:'Guiden',kunst:'Kunst',tilbud:'Tilbud',meme:'Memes',info:'Om'}[k]||navn;
+        if(!m){d.classList.add('ene');d.querySelector('a').tabIndex=-1}
+        if(k)d.setAttribute('data-k',k);a.insertAdjacentElement('afterend',d);d.ejer=a});
       var lister=function(){return alle('.under',rail)};
       var luk=function(){clearTimeout(vent);rail.classList.remove('udfoldet');lister().forEach(function(x){x.classList.remove('aaben')})};
       var skift=function(a){var d=lister().filter(function(x){return x.ejer===a})[0];luk();if(!d)return;
-        var t=a.offsetTop;d.style.top=Math.max(8,Math.min(t,rail.clientHeight-d.offsetHeight-8))+'px';
+        var n=d.querySelector('.navn'),t=a.offsetTop+a.offsetHeight/2-n.offsetTop-n.offsetHeight/2;d.style.top=Math.max(8,Math.min(t,rail.clientHeight-d.offsetHeight-8))+'px';
         rail.classList.add('udfoldet');d.classList.add('aaben');d.hjem()};
       alle('.ri',rail).forEach(function(a){
         a.addEventListener('mouseenter',function(){clearTimeout(vent);
           // Lille pause, så man kan gå på skrå over til undermenuen uden at ramme nabopunktet.
-          if(rail.classList.contains('udfoldet'))vent=setTimeout(function(){skift(a)},200);else skift(a)});
+          if(rail.querySelector('.under.aaben:not(.ene)'))vent=setTimeout(function(){skift(a)},200);else skift(a)});
         a.addEventListener('focus',function(){skift(a)})});
       lister().forEach(function(d){d.addEventListener('mouseenter',function(){clearTimeout(vent)})});
       rail.addEventListener('mouseleave',luk);
@@ -226,7 +230,7 @@
     // Mobil: man trykker på det punkt i bunden, man allerede står på.
     MENU.forEach(function(m){
       var t=document.querySelector('nav.tabbar .ri[data-k='+m.k+']');if(!t||!m.her)return;
-      var u=lav(t,m,true);u.className+=' mobil';u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');
+      var u=lav(t,m,m.alt);u.className+=' mobil';u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');
       function saet(x){u.hidden=!x;t.setAttribute('aria-expanded',String(x));if(x)u.hjem()}
       t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();saet(u.hidden)});
       document.addEventListener('click',function(e){if(!u.hidden&&!u.contains(e.target))saet(false)});

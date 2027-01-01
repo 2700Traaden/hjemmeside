@@ -18,7 +18,7 @@ function bygMenu(){
   var t=document.createElement('nav');t.className='tabbar';t.setAttribute('aria-label','Menu');t.innerHTML='';TAB.forEach(function(m){t.appendChild(punkt(m))});
   document.body.insertBefore(r,document.body.firstChild);document.body.appendChild(t);document.body.classList.add('har-menu');
   var n=document.querySelector('nav.nav'); if(n&&n.parentNode) n.parentNode.removeChild(n);
-  var j=document.createElement('script');j.src=base+'assets/menutraad.js?v=300';document.body.appendChild(j);
+  var j=document.createElement('script');j.src=base+'assets/menutraad.js?v=313';document.body.appendChild(j);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bygMenu); else bygMenu();
 })();

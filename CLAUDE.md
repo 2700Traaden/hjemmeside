@@ -56,6 +56,6 @@ Spørg ikke om tekniske valg. Tag selv det mest almindelige valg, og sig kort, h
 - Månedens deal på forsiden: `<section class="deal" data-serie="tilbud" data-til="2027-01-31">` i `<aside class="side">`, under kalenderen. Siden Tilbud henter den selv derfra. `data-til` er den sidste dag, den vises. Derefter forsvinder den af sig selv, så ret altid datoen, når der kommer en ny. Vis kun en deal, Kristoffer har bekræftet.
 - Undergrupperne i kalenderen (Børn, Musik, Natur osv.) står i `GRUPPER` i `nyt-udtryk.js`. Børn, voksne, sport og lokalsamfund kommer fra kolonnen Arrangementstype i arket. Resten findes ud fra ord i titel og sted.
 - Farver følger serien: Clickbait #B5191F, Københavneri #D25B18, Djøfsk #C93D1A, Guide #D1803F, Sport #10542F, Tilbud #2F6190. Overskrifter i Anton, brødtekst i Lora, små tekster i Poppins.
-- Menuens ikoner (`assets/menutraad.js`) er valgt af Kristoffer: Overblik rød, Guiden orange, Kunst lyserød, Tilbud blå, Memes gul, resten oliven.
-- Menuen på computer har fast bredde med korte navne under ikonerne. Den folder sig ikke ud. Undermenuerne er små bokse ved siden af, så Arkiv og Om altid kan nås.
+- Menuens ikoner (`assets/menutraad.js`) er valgt af Kristoffer: Overblik rød, Guiden orange, Kunst lyserød, Tilbud blå, Memes gul, Arkiv lyseblå, Om lysegrøn, Kalender oliven.
+- Menuen på computer er kun ikoner og har fast bredde. Navnet kommer frem i en lille boks ved siden af, og ved Overblik og Kalender står undergrupperne under navnet. En sol viser, hvor man er. Toppen med logo og skyline går hele vejen over siden, og menuen begynder under den. Skærme uden mus viser navnene under ikonerne.
 - Karrusellen henter selv alle forsider og prøver igen, hvis et billede fejler. Nye billeder skal være pushet sammen med opslaget.
