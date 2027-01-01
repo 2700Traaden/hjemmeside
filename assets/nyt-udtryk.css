@@ -334,3 +334,12 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 .ri.on[data-k=home]{color:#C8432B}.ri.on[data-k=kunst]{color:#B8476B}.ri.on[data-k=meme]{color:#946200}
 /* Mobil: luft under foden, så menuen ikke dækker teksten */
 @media(max-width:800px){body{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}}
+/* Mobil: skylinen ved siden af logoet i stedet for tråden (Kristoffer bad om at prøve det, januar 2027) */
+@media(max-width:800px){
+  .mast .mtraad,.masthead .mtraad{display:none!important}
+  .mast{display:flex;gap:8px}
+  .mast .ms{display:block!important;flex:1 1 0;min-width:0;width:auto;max-width:360px!important;height:auto!important;max-height:none!important;margin-left:auto;object-fit:contain}
+  .masthead .banner-split{display:flex!important;gap:8px!important}.masthead .banner-left{flex:0 0 auto!important;width:auto!important}
+  .masthead .banner-right{display:block!important;flex:1 1 0!important;min-width:0;max-width:360px;width:auto!important;height:auto!important;padding:0!important;margin:0 0 0 auto!important;overflow:visible}
+  .masthead .banner-right .skyline-icons{display:block!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;transform:none!important}
+}
