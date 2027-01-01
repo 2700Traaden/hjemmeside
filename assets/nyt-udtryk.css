@@ -362,7 +362,7 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 @media(max-width:800px){.mast .ml,.masthead .banner-left img{height:33px!important;width:auto!important}}
 /* Computer: toppen går hele vejen over siden, og menuen begynder under den. En tråd forbinder logoet og skylinen. */
 @media(min-width:801px){
-  :root{--menu:68px;--sky:clamp(480px,52vw,860px);--top:calc(var(--sky)*.196 + 20px);--ih:min(64px,calc((100dvh - var(--top) - 16px)/8))}
+  :root{--menu:68px;--sky:clamp(480px,min(66vw,120vh),1100px);--top:calc(var(--sky)*.196 + 20px);--ih:min(64px,calc((100dvh - var(--top) - 16px)/8))}
   .shell{margin-left:var(--menu);padding-top:0}.pagefoot{margin-left:var(--menu)}body.har-menu{padding-left:var(--menu)}
   .mast,body.har-menu .masthead{box-sizing:border-box;margin-left:calc(-1*var(--menu))!important;width:calc(100% + var(--menu));height:var(--top);padding:0!important}
   .mast,.masthead .banner-split{position:relative;display:flex!important;align-items:center;justify-content:space-between;gap:0;padding:0 28px!important;height:var(--top)!important}
