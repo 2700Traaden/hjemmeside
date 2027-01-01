@@ -332,3 +332,5 @@ html,body,.wrap,.layout,.simple-layout{background:var(--cream)!important}
 @media(min-width:801px){.kunmobil{display:none}}
 /* Aktivt menupunkt følger ikonets farve, lidt mørkere hvor det skal kunne læses. */
 .ri.on[data-k=home]{color:#C8432B}.ri.on[data-k=kunst]{color:#B8476B}.ri.on[data-k=meme]{color:#946200}
+/* Mobil: luft under foden, så menuen ikke dækker teksten */
+@media(max-width:800px){body{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}}
