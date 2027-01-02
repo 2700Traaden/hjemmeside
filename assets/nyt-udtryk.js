@@ -237,11 +237,15 @@
     function lukAlle(){bokse.forEach(function(x){x.u.hidden=true;x.t.setAttribute('aria-expanded','false');x.t.classList.remove('vist')});bar.classList.remove('aaben')}
     MENU.forEach(function(m){
       var t=bar.querySelector('.ri[data-k='+m.k+']');if(!t)return;
-      var u=lav(t,m,NAVNE[m.k]);u.className+=' mobil';u.setAttribute('data-k',m.k);u.hidden=true;document.body.appendChild(u);t.setAttribute('aria-expanded','false');bokse.push({t:t,u:u});
+      var u=lav(t,m,NAVNE[m.k]);u.className+=' mobil';u.setAttribute('data-k',m.k);u.hidden=true;
+      if(m.punkter.length>6)u.classList.add('lang');
+      var kryds=ny('button','kryds');kryds.type='button';kryds.setAttribute('aria-label','Luk');kryds.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 4 20 20M20 4 4 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+      kryds.onclick=function(){lukAlle();t.focus()};u.insertBefore(kryds,u.firstChild);
+      document.body.appendChild(u);t.setAttribute('aria-expanded','false');bokse.push({t:t,u:u});
       t.addEventListener('click',function(e){
         var aaben=!u.hidden;if(aaben&&!m.her)return;
         e.preventDefault();e.stopPropagation();lukAlle();if(aaben)return;
-        u.style.bottom=bar.offsetHeight-1+'px';u.hidden=false;t.setAttribute('aria-expanded','true');t.classList.add('vist');bar.classList.add('aaben');u.hjem()})});
+        u.style.bottom=bar.offsetHeight-1+'px';u.hidden=false;u.scrollTop=0;u.style.setProperty('--hoej',u.scrollHeight+'px');t.setAttribute('aria-expanded','true');t.classList.add('vist');bar.classList.add('aaben');u.hjem()})});
     // pointerdown, fordi Safari på iPhone ikke melder klik på almindelig tekst.
     document.addEventListener('pointerdown',function(e){if(!e.target.closest('.under.mobil,nav.tabbar'))lukAlle()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')lukAlle()});
