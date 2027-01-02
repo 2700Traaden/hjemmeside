@@ -230,7 +230,7 @@ button,input,select,.kunst-filtre,.kunst-filtre button{font-family:var(--lille)!
 @media(min-width:801px) and (hover:hover){.rail .ri span,.rail:hover .ri span,.rail:focus-within .ri span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}}
 /* Tablets uden mus kan ikke holde over ikonet: dér står navnene under ikonerne */
 @media(min-width:801px) and (hover:none){.rail .ri span{opacity:1!important;font-size:11px}.rail .ri svg{height:calc(var(--ih) - 30px)}.rail .under.ene{display:none}}
-.rail .under{position:absolute;left:calc(var(--menu) - 1px);z-index:2;width:max-content;max-height:calc(100dvh - 16px);padding:10px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:2px solid #D1803F}
+.rail .under{position:absolute;left:calc(var(--menu) - 1px);z-index:2;width:max-content;max-height:calc(100dvh - 16px);padding:10px 28px 14px 0;visibility:hidden;opacity:0;transform:translateX(-6px);transition:opacity .15s ease,transform .15s ease;background:var(--cream);border:1px solid var(--line)}
 .rail .under.aaben{visibility:visible;opacity:1;transform:none}
 .rail .under::before{left:25px;top:31px;bottom:31px}.rail .under .usol{left:26px}
 .rail .under a{padding-left:48px;min-height:34px}
