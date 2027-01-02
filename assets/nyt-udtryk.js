@@ -20,7 +20,7 @@
     if(/djøf|rådhus|østfront/.test(t))return 'raadhus';
     if(/københavneri|udland/.test(t))return 'kbh';
     if(/lokalsport/.test(t))return 'sport';
-    if(/tilbud/.test(t))return 'tilbud';
+    if(/tilbud|2700 deals/.test(t))return 'tilbud';
     if(/mikrofon/.test(t))return 'mikrofon';
     if(/guide/.test(t))return 'guide';
     return '';}
