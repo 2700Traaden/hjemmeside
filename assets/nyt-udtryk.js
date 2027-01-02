@@ -407,7 +407,7 @@
   // Månedens deal hentes fra forsiden, så den kun skal rettes ét sted.
   function visDeal(foer,tom){return forsiden().then(function(d){var m=d.querySelector('.deal');
     if(!m||dealSlut(m)){if(tom)foer.insertBefore(ny('p','tom','Den næste deal er på vej. Kig forbi igen om lidt.'),foer.firstChild);return}
-    m=document.importNode(m,true);m.classList.add('stor');foer.insertBefore(m,foer.querySelector('.valg')?foer.querySelector('.valg').nextSibling:foer.firstChild)}).catch(function(){})}
+    m=document.importNode(m,true);m.classList.add('stor');var l=m.querySelector('a.mere');if(l){if(tom)l.remove();else l.href=fuldSti(l.getAttribute('href'))}foer.insertBefore(m,foer.querySelector('.valg')?foer.querySelector('.valg').nextSibling:foer.firstChild)}).catch(function(){})}
   function tilbudside(){
     if(!/\/tilbud\//.test(location.pathname))return;
     var sp=document.querySelector('.content-column'),vist=sideVist('');if(!sp)return;
@@ -486,6 +486,7 @@
   function dealSlut(m){var t=m.getAttribute('data-til');return !!t&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Copenhagen'}).format(new Date())>t}
 
   function start(){
+    alle('.dealtekst').forEach(function(m){if(dealSlut(m))m.parentNode.removeChild(m)});
     alle('aside.side .deal').forEach(function(m){if(dealSlut(m))m.parentNode.removeChild(m)});
     historier(document);
     alle('.fpost').forEach(opslag);

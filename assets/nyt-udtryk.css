@@ -406,3 +406,9 @@ form.udstil :focus-visible{outline:3px solid var(--sol);outline-offset:1px}
   .tabbar.aaben .ri.on:not(.vist)::after{display:none}
   body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
 }
+/* 2700 Deals: månedens tekst */
+.forklar ol{margin:0 0 18px;padding-left:24px}.forklar ol li{padding-left:4px}.forklar ol li::marker{font-weight:700;color:var(--segt)}
+.forklar .knapper{margin:22px 0 8px}
+.forklar .knap{display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:0 22px;border:2px solid var(--seg);background:var(--seg);color:#fff;font:700 16px var(--lille);text-decoration:none}.forklar .knap.let{background:none;color:var(--segt)}
+.omdeals{border-top:2px solid var(--seg);margin-top:34px;padding-top:22px}
+.deal .mere{display:inline-block;margin-top:12px;font:700 14px/1.5 var(--lille);color:var(--segt);text-decoration:none}.deal .mere:hover{text-decoration:underline;text-underline-offset:4px}.deal.stor .mere{font-size:16px}
